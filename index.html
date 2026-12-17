@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Patrick+Hand&family=Playfair+Display:wght@900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Patrick+Hand&display=swap"
     rel="stylesheet">
   <script>
     /* Áp dụng giao diện đã chọn trước khi vẽ trang để tránh nháy màu */
@@ -46,8 +46,8 @@
       --stem: #2b7a48;
       --seed: #8a5a2c;
       --gold: #ffd23f;
-      --display: "Playfair Display", Georgia, "Times New Roman", serif;
-      --hand: "Patrick Hand", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      --display: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --hand: "Patrick Hand", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color-scheme: light dark;
     }
@@ -128,10 +128,10 @@
     h2,
     h3 {
       font-family: var(--display);
-      font-weight: 900;
+      font-weight: 800;
       margin: 0;
-      line-height: 1.2;
-      letter-spacing: -.005em
+      line-height: 1.3;
+      letter-spacing: 0
     }
 
     h1 {
@@ -210,7 +210,7 @@
 
     .brand b {
       font-family: var(--display);
-      font-weight: 900;
+      font-weight: 800;
       font-size: 1.6rem;
       line-height: 1
     }
@@ -1304,7 +1304,7 @@
       align-items: center;
       justify-content: center;
       font-family: var(--display);
-      font-weight: 900;
+      font-weight: 800;
       font-size: 1.25rem;
       flex-shrink: 0;
       overflow: hidden
@@ -1395,6 +1395,56 @@
       background: var(--green)
     }
 
+    .aibox {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line)
+    }
+
+    .aichat {
+      display: grid;
+      gap: 8px;
+      margin: 8px 0 10px;
+      max-height: 220px;
+      overflow: auto
+    }
+
+    .aimsg {
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: .9rem;
+      line-height: 1.45;
+      white-space: pre-wrap
+    }
+
+    .aimsg.u {
+      background: var(--blue-soft);
+      border: 1px solid var(--line);
+      margin-left: 24px
+    }
+
+    .aimsg.a {
+      background: var(--note);
+      border: 1px solid var(--line);
+      margin-right: 16px
+    }
+
+    .aiform {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .aiform input {
+      flex: 1;
+      min-width: 0
+    }
+
+    .aistatus {
+      margin-top: 6px;
+      min-height: 1.1em
+    }
+
     @media (prefers-reduced-motion:reduce) {
       * {
         transition: none !important;
@@ -1442,6 +1492,74 @@
       const CLOUD = CFG && !!(window.firebase && window.firebase.auth && window.firebase.firestore);
       /* Email Quản trị viên mặc định (đăng nhập tài khoản này sẽ vào thẳng trang Quản trị viên #admin) */
       const ADMIN_EMAILS = ["chaulbfhl32805@gmail.com", "chaulbfhl3805@gmail.com"];
+
+      /* ===== Cấu hình Trợ lý AI (Cloudflare Worker) =====
+         Dán link Worker sau khi deploy (vd: "https://bloomi-ai.ten-cua-ban.workers.dev").
+         KHÔNG dán API key AI (Gemini/Claude) vào file này! */
+      const AI_WORKER_URL = "";
+      function getAiUrl() {
+        try { const u = (localStorage.getItem("gieo:ai_url") || "").trim(); if (u) return u.replace(/\/+$/, ""); } catch (e) { }
+        return String(AI_WORKER_URL || "").trim().replace(/\/+$/, "");
+      }
+      function setAiUrl(u) {
+        const clean = String(u || "").trim().replace(/\/+$/, "");
+        try { if (clean) localStorage.setItem("gieo:ai_url", clean); else localStorage.removeItem("gieo:ai_url"); } catch (e) { }
+        return clean;
+      }
+      function aiErrText(reason) {
+        if (reason === "limit") return "Bạn đã hết lượt hỏi AI hôm nay — hiển thị gợi ý nhanh ngoại tuyến.";
+        if (reason === "origin") return "Tên miền này chưa được thêm vào ALLOWED_ORIGINS trong wrangler.toml.";
+        if (reason === "no_api_key") return "Worker chưa được nạp API key (GEMINI_API_KEY hoặc ANTHROPIC_API_KEY).";
+        if (reason === "bad_token") return "Phiên đăng nhập hết hạn, hãy đăng nhập lại để dùng AI.";
+        return "Chưa kết nối được Trợ lý AI — hiển thị gợi ý nhanh ngoại tuyến.";
+      }
+      async function callAiWorker(payload) {
+        const base = getAiUrl();
+        if (!base) return { ok: false, reason: "no_url" };
+        const headers = { "Content-Type": "application/json" };
+        if (user && user.getIdToken) {
+          try { headers.Authorization = "Bearer " + await user.getIdToken(); } catch (e) { }
+        }
+        const ac = new AbortController();
+        const tm = setTimeout(() => ac.abort(), 20000);
+        try {
+          const r = await fetch(base + "/help", { method: "POST", headers, body: JSON.stringify(payload), signal: ac.signal });
+          let data = null; try { data = await r.json(); } catch (e) { }
+          if (r.ok && data) return { ok: true, data };
+          return { ok: false, reason: (data && data.error) || "failed", remaining: data && data.remaining };
+        } catch (e) {
+          return { ok: false, reason: "network" };
+        } finally { clearTimeout(tm); }
+      }
+      async function testAiWorker() {
+        const base = getAiUrl(), out = $("#aiconn");
+        if (!base) {
+          if (out) out.textContent = "Chưa có link Cloudflare Worker. Hãy nhập link dạng https://bloomi-ai.<tai-khoan>.workers.dev để kiểm tra.";
+          else toast("Chưa có link Cloudflare Worker");
+          return;
+        }
+        if (out) out.textContent = "Đang kiểm tra kết nối tới " + base + "…";
+        const ac = new AbortController();
+        const tm = setTimeout(() => ac.abort(), 10000);
+        try {
+          const r = await fetch(base + "/health", { cache: "no-store", signal: ac.signal });
+          let d = null; try { d = await r.json(); } catch (e) { }
+          let msg;
+          if (!r.ok || !d || !d.ok) {
+            msg = d && d.error === "origin"
+              ? "✗ Tên miền hiện tại chưa được cấp phép trong ALLOWED_ORIGINS của wrangler.toml."
+              : `✗ Worker phản hồi lỗi (HTTP ${r.status}). Kiểm tra lại link Worker.`;
+          } else if (d.configured) {
+            msg = `✓ Kết nối tốt! Đang dùng AI: ${d.provider === "gemini" ? "Gemini" : "Claude (Anthropic)"}.`;
+          } else {
+            msg = "! Worker đã chạy nhưng chưa có API key. Hãy chạy: npx wrangler secret put GEMINI_API_KEY";
+          }
+          if (out) out.textContent = msg; else toast(msg);
+        } catch (e) {
+          const msg = "✗ Không kết nối được tới Worker. Kiểm tra lại link hoặc mạng Internet.";
+          if (out) out.textContent = msg; else toast(msg);
+        } finally { clearTimeout(tm); }
+      }
 
 
       /* ================= Tiện ích ================= */
@@ -1848,7 +1966,7 @@
       }
 
       /* ================= Hộp thoại ================= */
-      let pendFn = null, helpCtx = null, lastHelp = null;
+      let pendFn = null, helpCtx = null, helpWhy = "", lastHelp = null;
       function dlg(html, wide) {
         $("#modal").innerHTML = `<div class="ov"><div class="dlg${wide ? " wide" : ""}" role="dialog" aria-modal="true">${html}</div></div>`;
         const f = $("#modal").querySelector("input,button"); if (f) f.focus();
@@ -1856,18 +1974,60 @@
       function closeM() { $("#modal").innerHTML = ""; }
       function ask(msg, fn) { pendFn = fn; dlg(`<p class="q">${esc(msg)}</p><div class="btns"><button class="btn" data-act="yes">Đồng ý</button><button class="btn ghost" data-act="no">Hủy</button></div>`); }
 
-      /* Gợi ý cách làm theo quy tắc, không giải bài hộ */
-      function helpSteps(kind, id, note) {
+      /* Gợi ý cách làm theo quy tắc, không giải bài hộ. Bước gợi ý thay đổi theo lý do bị kẹt, thời gian dự kiến và deadline */
+      const WHY = {
+        start: ["Không biết bắt đầu từ đâu", "Đứng trước đề mà đầu trống rỗng"],
+        understand: ["Đọc đề mà không hiểu", "Chưa rõ đề cho gì và hỏi gì"],
+        partial: ["Làm được một phần rồi bị tắc", "Đi được nửa đường thì dừng lại"],
+        motivation: ["Thấy nản, không muốn làm", "Biết phải làm nhưng chưa nhấc tay được"],
+        time: ["Không đủ thời gian", "Việc nhiều, deadline gần"]
+      };
+      const WHYTIP = {
+        start: "Bước đầu chỉ cần nhỏ đến mức không thể từ chối. Làm xong bước 1 là bạn đã bắt đầu rồi.",
+        understand: "Hiểu đề là nửa bài. Nếu viết lại đề bằng lời của mình được, bạn đã hiểu hơn bạn nghĩ.",
+        partial: "Chỗ bị tắc thường nằm ngay sau chỗ bạn làm đúng lần cuối. Hãy lần ngược từng dòng.",
+        motivation: "Bạn chỉ cần cam kết 10 phút. Hết 10 phút được quyền dừng, thường thì bạn sẽ muốn làm tiếp.",
+        time: "Làm bản đủ ý còn hơn không làm. Nếu thật sự không kịp, nhắn thầy cô sớm sẽ tốt hơn im lặng."
+      };
+      function helpSteps(kind, id, why, note) {
         const x = S[kind].find(i => i.id === id); if (!x) return null;
         const isA = kind === "assignments", ttl = isA ? x.title : x.name, sid = isA ? x.subjectId : x.id;
-        let steps;
+        let steps, tips = "", ask = "";
         if (isA) {
-          const est = x.est || 30;
-          steps = [{ t: "Đọc kỹ đề và gạch dưới yêu cầu chính", m: 5 },
-          { t: "Tìm ví dụ tương tự trong sách, vở hoặc bài giảng", m: Math.max(10, Math.round(est * .3)) },
-          { t: "Thử làm phần dễ nhất trước, viết nháp", m: Math.max(10, Math.round(est * .4)) },
-          { t: "Ghi chỗ còn vướng thành câu hỏi cụ thể để hỏi thầy cô hoặc bạn", m: 5 }];
-          if (note) steps.unshift({ t: `Viết rõ chỗ đang vướng: “${note}”`, m: 5 });
+          const est = x.est || 30, dl = x.deadline ? daysTo(x.deadline) : 99, urgent = dl <= 1;
+          const part = f => Math.max(5, Math.round(est * f / 5) * 5);
+          const subjN = sname(sid), g = gapOf(sid);
+          why = WHY[why] ? why : "start";
+          if (why === "start") steps = [
+            { t: "Dọn bàn, để điện thoại ra xa, mở sẵn sách vở và đề", m: 3 },
+            { t: "Chép lại đề bằng lời của mình, chưa cần giải", m: 7 },
+            { t: "Làm phần dễ nhất trước, viết nháp thoải mái", m: part(.4) },
+            { t: "Ghi sẵn việc đầu tiên cho lần học sau, để lần sau khỏi phải nghĩ", m: 3 }];
+          else if (why === "understand") steps = [
+            { t: "Đọc đề 2 lần, gạch dưới từ khóa và các dữ kiện", m: 5 },
+            { t: "Viết ra: đề cho gì, đề hỏi gì, cần dùng kiến thức nào", m: 5 },
+            { t: `Tìm một ví dụ mẫu tương tự trong sách hoặc vở ${subjN}, làm theo từng dòng`, m: part(.35) },
+            { t: "Gạch phần vẫn chưa hiểu và viết thành 1 hoặc 2 câu hỏi cụ thể", m: 5 }];
+          else if (why === "partial") steps = [
+            { t: "Ghi ra chỗ đã làm được và chỗ bị tắc, từng dòng một", m: 5 },
+            { t: "Kiểm tra lại bước ngay trước chỗ tắc, tính hoặc đọc lại từng dòng", m: 10 },
+            { t: "Thử cách khác: vẽ sơ đồ, thay số nhỏ hoặc làm một ví dụ đơn giản hơn", m: 10 },
+            { t: "Vẫn tắc thì chuyển sang phần khác, rồi quay lại sau", m: 5 }];
+          else if (why === "motivation") steps = [
+            { t: "Hẹn với bản thân đúng 10 phút (Easy Start), hết giờ được phép dừng", m: 10 },
+            { t: "Chọn phần ngắn nhất của bài và làm trước", m: 10 },
+            { t: "Nghỉ 3 phút, uống nước, rồi tự quyết: làm tiếp hay dừng", m: 3 },
+            { t: "Tích xong việc để cây lúa trong vườn lớn thêm", m: 2 }];
+          else steps = [
+            { t: "Liệt kê các phần bắt buộc theo yêu cầu của đề, bỏ phần không cần", m: 3 },
+            { t: "Làm phần chiếm nhiều điểm hoặc quan trọng nhất trước", m: part(.5) },
+            { t: "Làm các phần còn lại ở mức đủ ý, chưa cần đẹp", m: part(.3) },
+            { t: "Soát lại 5 phút, rồi nộp. Nếu không kịp, nhắn thầy cô xin lùi hạn", m: 5 }];
+          if (note && (why === "understand" || why === "partial")) steps.unshift({ t: `Ghi rõ chỗ đang vướng: “${note}”`, m: 3 });
+          if (urgent && why !== "time") tips += `Deadline ${x.deadline ? when(x.deadline) : ""}, nên làm ngay bước 1 hôm nay. `;
+          if (g > 0) tips += `Môn ${subjN} còn cách mục tiêu ${g.toFixed(1)} điểm, nên bài này đáng làm cho chắc. `;
+          tips += WHYTIP[why];
+          ask = `Em đang làm “${ttl}” môn ${subjN}. Em đã thử ${why === "start" ? "đọc đề nhưng chưa biết bắt đầu từ đâu" : "làm theo cách em hiểu"}. Em đang vướng ở ${note || "[ghi chỗ cụ thể]"}. Thầy/cô có thể gợi ý hướng làm giúp em không ạ?`;
         } else {
           const nextTest = S.tests.filter(q => q.subjectId === id && daysTo(q.date) >= 0).sort((a, b) => a.date < b.date ? -1 : 1)[0];
           steps = [{ t: `Xem lại nội dung cần cải thiện: ${x.weak || "các bài gần đây của " + x.name}`, m: 25 },
@@ -1875,16 +2035,68 @@
           { t: "Chép các lỗi hay gặp vào sổ lỗi để xem lại", m: 10 },
           { t: `${nextTest ? "Ôn lại trước bài kiểm tra " + when(nextTest.date) : "Cuối tuần làm một bài tự kiểm tra nhỏ"} và so với mục tiêu ${x.goal != null ? x.goal : "đã đặt"}`, m: 30 }];
         }
-        return { steps, subjectId: sid, title: ttl, isA };
+        return { steps, subjectId: sid, title: ttl, isA, tips, ask, why };
+      }
+      function renderAiChatLog(list) {
+        return (list || []).map(m => `<div class="aimsg ${m.role === "user" ? "u" : "a"}">${esc(m.content)}</div>`).join("");
       }
       function showHelp(h) {
         lastHelp = h;
-        dlg(`<h2>${h.isA ? "Cách bắt đầu" : "Kế hoạch mục tiêu"}: ${esc(h.title)}</h2><p class="small mut">Đây là cách làm, không phải đáp án.</p>${h.steps.map((s, j) => `<div class="row"><div class="grow">${j + 1}. ${esc(s.t)}</div><span class="mut small">${s.m} phút</span></div>`).join("")}<div class="btns"><button class="btn" data-act="hadd">Thêm vào việc hôm nay</button><button class="btn ghost" data-act="mlater">Đóng</button></div><p class="small mut" style="margin-top:12px">Nếu vẫn kẹt, hãy hỏi thầy cô hoặc bạn học bằng câu hỏi cụ thể.</p>`);
+        const total = sum(h.steps, s => s.m);
+        const aiTag = h.ai ? ` <span class="tag mid">Trợ lý AI${typeof h.remaining === "number" ? ` · Còn ${h.remaining} lượt` : ""}</span>` : "";
+        const aiNoteHTML = h.aiNote ? `<p class="small mut">${esc(h.aiNote)}</p>` : "";
+        const chatHTML = (h.isA && getAiUrl() && h.aiCtx) ? `<div class="aibox">
+      <p class="small mut" style="margin:0 0 6px"><b>Hỏi thêm trợ lý AI</b> (chỉ gợi ý hướng làm, không giải hộ):</p>
+      <div id="aichat" class="aichat">${renderAiChatLog(h.chat)}</div>
+      <form class="aiform" data-aichat="1" novalidate>
+        <input id="aichat-in" maxlength="380" placeholder="Hỏi tiếp chỗ bạn còn vướng…">
+        <button class="btn" type="submit">Hỏi AI</button>
+      </form>
+      <div id="aichat-st" class="small mut aistatus">${h.ai && typeof h.remaining === "number" ? `Còn ${h.remaining} lượt hỏi AI hôm nay.` : ""}</div>
+    </div>` : "";
+        dlg(`<h2>${h.isA ? "Cách gỡ kẹt" : "Kế hoạch mục tiêu"}: ${esc(h.title)}${aiTag}</h2>
+    <p class="small mut">${h.isA ? `Lý do: ${esc(WHY[h.why][0])}. ` : ""}Đây là cách làm, không phải đáp án. Bỏ tích bước nào bạn không cần.</p>
+    ${aiNoteHTML}
+    ${h.steps.map((s, j) => `<label class="row"><input type="checkbox" class="hs" data-i="${j}" checked><div class="grow">${j + 1}. ${esc(s.t)}</div><span class="mut small">${s.m} phút</span></label>`).join("")}
+    <p class="small mut" style="margin-top:8px">Tổng khoảng ${total} phút.</p>
+    ${h.tips ? `<div class="note"><p>${esc(h.tips)}</p></div>` : ""}
+    ${h.ask ? `<p class="small mut" style="margin:14px 0 0">Nếu vẫn kẹt, bạn có thể gửi thầy cô câu hỏi mẫu này:</p><div class="codebox" id="askq">${esc(h.ask)}</div><button class="lnk" data-act="hcopy">Sao chép câu hỏi</button>` : `<p class="small mut" style="margin-top:12px">Nếu vẫn kẹt, hãy hỏi thầy cô hoặc bạn học bằng câu hỏi cụ thể.</p>`}
+    ${chatHTML}
+    <div class="btns"><button class="btn" data-act="hadd">Thêm vào việc hôm nay</button>${h.isA ? `<button class="btn ghost" data-act="haddgo">Thêm và học 10 phút ngay</button><button class="btn ghost" data-act="hback">Đổi lý do</button>` : ""}<button class="btn ghost" data-act="mlater">Đóng</button></div>`, true);
       }
-      function openHelp(id) {
-        const a = S.assignments.find(x => x.id === id); if (!a) return;
-        helpCtx = id;
-        dlg(`<h2>Mình bị kẹt: ${esc(a.title)}</h2><p class="small mut">Mô tả ngắn bạn đang vướng ở đâu (có thể bỏ trống). Bloomi chỉ gợi ý cách làm, không giải bài hộ.</p><label>Bạn đang vướng ở đâu?<input id="hq" maxlength="120" placeholder="Ví dụ: không biết bắt đầu từ đâu"></label><div class="btns"><button class="btn" data-act="hgo">Gợi ý cách làm</button><button class="btn ghost" data-act="mlater">Đóng</button></div>`);
+      async function runHelpGo() {
+        if (!helpCtx) return;
+        const why = helpWhy || "start", note = (($("#hq") || {}).value || "").trim();
+        const fb = helpSteps(helpCtx.kind, helpCtx.id, why, note);
+        if (!fb) return;
+        if (!fb.isA || !getAiUrl()) { showHelp(fb); return; }
+        const a = S.assignments.find(x => x.id === helpCtx.id);
+        if (!a) { showHelp(fb); return; }
+        const payload = {
+          title: a.title,
+          subject: sname(a.subjectId),
+          est: a.est || 30,
+          gap: gapOf(a.subjectId),
+          days: a.deadline ? daysTo(a.deadline) : null,
+          why,
+          note
+        };
+        dlg(`<h2>Đang nhờ trợ lý AI gợi ý cách gỡ kẹt…</h2><p class="small mut">Đang phân tích bài “${esc(a.title)}” để chia nhỏ thành các bước dễ bắt đầu. Vui lòng đợi một chút.</p>`);
+        const res = await callAiWorker(payload);
+        if (res.ok && res.data && Array.isArray(res.data.steps) && res.data.steps.length) {
+          showHelp({ ...fb, steps: res.data.steps, tips: res.data.tips || fb.tips, ask: res.data.ask || fb.ask, ai: true, remaining: res.data.remaining, aiCtx: payload, chat: [] });
+        } else {
+          showHelp({ ...fb, ai: false, aiNote: aiErrText(res.reason), aiCtx: payload, chat: [] });
+        }
+      }
+      function openHelp(kind, id, why) {
+        const a = S[kind].find(x => x.id === id); if (!a) return;
+        helpCtx = { kind, id }; helpWhy = why || helpWhy || "start";
+        dlg(`<h2>Mình bị kẹt: ${esc(a.title)}</h2>
+    <p class="small mut">Chọn điều đúng nhất với bạn lúc này. Bloomi chỉ gợi ý cách làm, không giải bài hộ. Kẹt là chuyện bình thường.</p>
+    <div class="modes" style="grid-template-columns:1fr">${Object.keys(WHY).map(k => `<button class="mode${helpWhy === k ? " sel" : ""}" data-act="hwhy" data-w="${k}" aria-pressed="${helpWhy === k}"><b>${WHY[k][0]}</b><span>${WHY[k][1]}</span></button>`).join("")}</div>
+    <label style="margin-top:10px">Chỗ bạn đang vướng (có thể bỏ trống)<input id="hq" maxlength="120" placeholder="Ví dụ: câu 3, không biết lập phương trình"></label>
+    <div class="btns"><button class="btn" data-act="hgo">Gợi ý cách làm</button><button class="btn ghost" data-act="mlater">Đóng</button></div>`);
       }
 
       /* ================= Phân tích ================= */
@@ -2109,14 +2321,30 @@
             if (stageOf(g.gp) === 6) { g.harvests.push({ id: uid(), date: today(), cycle: g.cycle }); g.gp -= TH[5]; g.cycle++; save(); celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một bông lúa"); }
             break;
           }
-          case "help": openHelp(id); return;
-          case "helpt": { const x = S.tasks.find(i => i.id === id); if (x && x.key) openHelp(x.key.slice(2)); return; }
-          case "goal": { const h = helpSteps("subjects", id, ""); if (h) showHelp(h); return; }
-          case "hgo": { const h = helpSteps("assignments", helpCtx, ($("#hq") || {}).value.trim()); if (h) showHelp(h); return; }
-          case "hadd":
+          case "help": helpWhy = ""; openHelp("assignments", id); return;
+          case "helpt": { const x = S.tasks.find(i => i.id === id); if (x && x.key) { helpWhy = ""; openHelp("assignments", x.key.slice(2)); } return; }
+          case "goal": { const h = helpSteps("subjects", id, "", ""); if (h) showHelp(h); return; }
+          case "hwhy": {
+            helpWhy = b.dataset.w;
+            b.parentElement.querySelectorAll(".mode").forEach(m => { const on = m === b; m.classList.toggle("sel", on); m.setAttribute("aria-pressed", on); });
+            return;
+          }
+          case "hgo": runHelpGo(); return;
+          case "hback": if (helpCtx) openHelp(helpCtx.kind, helpCtx.id); return;
+          case "hcopy": {
+            const q = ($("#askq") || {}).textContent || "";
+            try { navigator.clipboard.writeText(q).then(() => toast("Đã sao chép câu hỏi"), () => toast("Hãy bôi đen và chép câu hỏi trong khung")); }
+            catch (x) { toast("Hãy bôi đen và chép câu hỏi trong khung"); }
+            return;
+          }
+          case "hadd": case "haddgo":
             if (lastHelp) {
-              lastHelp.steps.forEach(s => S.tasks.push({ id: uid(), date: today(), title: s.t, subjectId: lastHelp.subjectId, min: s.m, deadline: "", key: "", done: false, manual: true, priority: "Trung bình", reason: `Bước gợi ý cho: ${lastHelp.title}` }));
-              save(); closeM(); toast(`Đã thêm ${lastHelp.steps.length} bước vào việc hôm nay`);
+              const on = [...document.querySelectorAll("#modal .hs")].filter(c => c.checked).map(c => lastHelp.steps[+c.dataset.i]).filter(Boolean);
+              if (!on.length) { toast("Hãy tích ít nhất một bước"); return; }
+              const ids = on.map(st => { const tid = uid(); S.tasks.push({ id: tid, date: today(), title: st.t, subjectId: lastHelp.subjectId, min: st.m, deadline: "", key: "", done: false, manual: true, priority: "Trung bình", reason: `Bước gợi ý cho: ${lastHelp.title}` }); return tid; });
+              save(); closeM();
+              if (a === "haddgo" && !S.timer) { S.mode = "easy"; save(); toast("Bắt đầu 10 phút thôi, được phép dừng sau đó"); startTimer(ids[0]); return; }
+              toast(`Đã thêm ${on.length} bước vào việc hôm nay`);
             }
             break;
           default: return;
@@ -2901,6 +3129,18 @@ service cloud.firestore {
         <div class="frm-act"><button class="btn ghost" type="submit">Thêm Admin</button></div>
       </form>
     </section>
+    <section class="sec">
+      <h2>Trợ lý AI (Cloudflare Worker)</h2>
+      <p class="small mut">Dán link Cloudflare Worker sau khi deploy (<code>https://bloomi-ai.&lt;tài-khoản&gt;.workers.dev</code>) để dùng thử trên trình duyệt này. Khi chạy ổn định, hãy dán link đó vào hằng số <code>AI_WORKER_URL</code> trong <code>index.html</code> để mọi học sinh đều dùng được (tuyệt đối không dán API key AI vào <code>index.html</code>).</p>
+      <form class="frm" data-aiurl="1" novalidate style="max-width:560px">
+        <label>Link Cloudflare Worker<input name="aiurl" type="url" placeholder="https://bloomi-ai.ten-cua-ban.workers.dev" value="${esc(getAiUrl())}"></label>
+        <div class="frm-act" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="submit">Lưu link thử nghiệm</button>
+          <button class="btn ghost" type="button" data-act="ai-test">Kiểm tra kết nối AI</button>
+        </div>
+      </form>
+      <div id="aiconn" class="small mut aistatus"></div>
+    </section>
   </div>`;
       }
 
@@ -3146,6 +3386,7 @@ service cloud.firestore {
         }
         else if (a === "adm-claim") claimAdmin();
         else if (a === "adm-reload") loadAdminData(true);
+        else if (a === "ai-test") testAiWorker();
         else if (a === "adm-view") openStudentDetail(b.dataset.id);
         else if (a === "adm-csv") exportAdminCSV();
         else if (a === "adm-rm-email") {
@@ -3172,6 +3413,47 @@ service cloud.firestore {
       });
 
       document.addEventListener("submit", async e => {
+        const aiUrlForm = e.target.closest ? e.target.closest("form[data-aiurl]") : null;
+        if (aiUrlForm) {
+          e.preventDefault();
+          const inp = aiUrlForm.querySelector('input[name="aiurl"]');
+          const val = (inp ? inp.value : "").trim();
+          if (val && !/^https?:\/\//i.test(val)) { toast("Link Worker phải bắt đầu bằng https://"); return; }
+          const saved = setAiUrl(val);
+          if (inp) inp.value = saved;
+          toast(saved ? "Đã lưu link Worker trên trình duyệt này" : "Đã xóa link Worker thử nghiệm");
+          if (saved) testAiWorker();
+          return;
+        }
+
+        const aiChatForm = e.target.closest ? e.target.closest("form[data-aichat]") : null;
+        if (aiChatForm) {
+          e.preventDefault();
+          if (!lastHelp || !lastHelp.aiCtx) return;
+          const inp = $("#aichat-in"), st = $("#aichat-st"), box = $("#aichat"), btn = aiChatForm.querySelector("button[type=submit]");
+          const message = (inp ? inp.value : "").trim();
+          if (!message) return;
+          lastHelp.chat = Array.isArray(lastHelp.chat) ? lastHelp.chat : [];
+          if (inp) inp.value = "";
+          if (btn) btn.disabled = true;
+          if (box) { box.insertAdjacentHTML("beforeend", `<div class="aimsg u">${esc(message)}</div>`); box.scrollTop = box.scrollHeight; }
+          if (st) st.textContent = "AI đang suy nghĩ…";
+          try {
+            const res = await callAiWorker({ ...lastHelp.aiCtx, mode: "chat", message, history: lastHelp.chat });
+            if (res.ok && res.data && res.data.reply) {
+              lastHelp.chat.push({ role: "user", content: message }, { role: "assistant", content: res.data.reply });
+              if (box) { box.insertAdjacentHTML("beforeend", `<div class="aimsg a">${esc(res.data.reply)}</div>`); box.scrollTop = box.scrollHeight; }
+              if (st) st.textContent = typeof res.data.remaining === "number" ? `Còn ${res.data.remaining} lượt hỏi AI hôm nay.` : "";
+            } else {
+              if (st) st.textContent = aiErrText(res.reason);
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+            if (inp) inp.focus();
+          }
+          return;
+        }
+
         const admForm = e.target.closest ? e.target.closest("form[data-admform]") : null;
         if (admForm) {
           e.preventDefault();

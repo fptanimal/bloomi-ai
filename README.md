@@ -4,28 +4,43 @@
 
 ## Cấu trúc thư mục
 
-- `index.html`: Giao diện web Bloomi tự chạy độc lập (tích hợp Firebase Auth/Firestore, Pomodoro, Vườn lúa, Phân tích học tập, Mức độ trì hoãn, Quản trị viên).
-- `src/worker.js`, `src/prompt.js`: Cloudflare Worker API (`POST /help`) gọi Claude API với xác thực Firebase token và giới hạn lượt dùng mỗi ngày.
+- `index.html`: Giao diện web Bloomi tự chạy độc lập (Firebase Auth/Firestore, Pomodoro, Vườn lúa, Phân tích học tập, Quản trị viên, và Trợ lý AI gỡ kẹt + hỏi tiếp).
+- `src/worker.js`, `src/prompt.js`: Cloudflare Worker API (`GET /health`, `POST /help`) hỗ trợ **Gemini** và **Claude (Anthropic)** với xác thực Firebase token và giới hạn lượt dùng mỗi ngày.
 - `schema.sql`, `wrangler.toml`: Cấu hình Cloudflare Worker và cơ sở dữ liệu D1.
-- `test/check.mjs`: Bộ kiểm thử cho xác thực token và xử lý prompt (`node test/check.mjs`).
+- `test/check.mjs`: Bộ kiểm thử (`node test/check.mjs`).
 
-## Sử dụng và triển khai
+## Triển khai Trợ lý AI (Cloudflare Workers — giữ API key bí mật)
 
-### Giao diện web
-- Mở trực tiếp `index.html` trên trình duyệt hoặc bật **GitHub Pages** từ nhánh `main` (thư mục gốc `/`).
+> Không bao giờ dán API key AI vào `index.html`. API key chỉ nạp bằng `wrangler secret put` lên Cloudflare.
 
-### Cloudflare Worker (AI Backend)
-1. Tạo D1 database và cập nhật `database_id` trong `wrangler.toml`:
+1. Đăng nhập Cloudflare và tạo D1 database:
    ```bash
+   npx wrangler login
    npx wrangler d1 create bloomi-ai
-   npx wrangler d1 execute bloomi-ai --file=schema.sql
    ```
-2. Thiết lập API key và triển khai Worker:
+   Copy `database_id` vừa tạo vào `wrangler.toml`, sau đó tạo bảng:
    ```bash
-   npx wrangler secret put ANTHROPIC_API_KEY
+   npx wrangler d1 execute bloomi-ai --remote --file=schema.sql
+   ```
+2. Nạp **1 trong 2** loại API key (hệ thống tự nhận diện, ưu tiên Gemini nếu có cả hai):
+   - **Gemini (miễn phí tại Google AI Studio):**
+     ```bash
+     npx wrangler secret put GEMINI_API_KEY
+     ```
+   - **Hoặc Claude (Anthropic):**
+     ```bash
+     npx wrangler secret put ANTHROPIC_API_KEY
+     ```
+3. Deploy Worker:
+   ```bash
    npx wrangler deploy
    ```
-3. Chạy kiểm thử cục bộ:
-   ```bash
-   node test/check.mjs
-   ```
+4. Nối giao diện với Worker:
+   - Để dùng thử nhanh: mở trang `#admin` → mục **Trợ lý AI (Cloudflare Worker)** → dán link `https://bloomi-ai.<tai-khoan>.workers.dev` → bấm **Lưu link thử nghiệm**.
+   - Để bật cho mọi học sinh: dán link Worker đó vào hằng số `AI_WORKER_URL` trong `index.html` rồi commit/push lại lên GitHub.
+
+## Kiểm thử cục bộ
+
+```bash
+node test/check.mjs
+```

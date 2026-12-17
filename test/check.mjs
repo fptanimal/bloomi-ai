@@ -1,6 +1,6 @@
 import { webcrypto as crypto } from "node:crypto";
 globalThis.crypto ??= crypto;
-import { verifyFirebaseToken } from "../src/worker.js";
+import { verifyFirebaseToken, selectProvider, formatGeminiBody } from "../src/worker.js";
 import { cleanInput, planMessages, chatMessages, parsePlan } from "../src/prompt.js";
 
 const b64u = b => Buffer.from(b).toString("base64url");
@@ -13,7 +13,10 @@ async function mk(pay, kid = "k1") {
 }
 const now = Math.floor(Date.now()/1000), pid = "proj";
 const good = { aud: pid, iss: "https://securetoken.google.com/"+pid, sub: "abc", iat: now-10, exp: now+3600 };
-const t = (n, c) => console.log((c ? "OK   " : "FAIL ") + n);
+const t = (n, c) => {
+  if (!c) process.exitCode = 1;
+  console.log((c ? "OK   " : "FAIL ") + n);
+};
 t("token hợp lệ", await verifyFirebaseToken(await mk(good), pid, [jwk]) === "abc");
 t("sai aud", await verifyFirebaseToken(await mk({ ...good, aud: "x" }), pid, [jwk]) === null);
 t("hết hạn", await verifyFirebaseToken(await mk({ ...good, exp: now-5 }), pid, [jwk]) === null);
@@ -33,3 +36,10 @@ t("chat không history", cm2[cm2.length-1].role === "user" && cm2[cm2.length-1].
 const pl = parsePlan('Đây: {"steps":[{"t":"Đọc đề","m":5},{"t":"Làm thử","m":99}],"tips":"ok","ask":"Em hỏi"} hết');
 t("parsePlan", pl && pl.steps.length === 2 && pl.steps[1].m === 40);
 t("parsePlan lỗi", parsePlan("không có json") === null && parsePlan('{"steps":[{"t":"a","m":1}]}') === null);
+
+t("selectProvider auto Gemini", selectProvider({ GEMINI_API_KEY: "g" }) === "gemini");
+t("selectProvider auto Anthropic", selectProvider({ ANTHROPIC_API_KEY: "a" }) === "anthropic");
+t("selectProvider override Anthropic", selectProvider({ GEMINI_API_KEY: "g", ANTHROPIC_API_KEY: "a", AI_PROVIDER: "anthropic" }) === "anthropic");
+t("selectProvider missing key", selectProvider({}) === null);
+const gb = formatGeminiBody([{ role: "user", content: "hi" }, { role: "assistant", content: "hello" }]);
+t("formatGeminiBody maps roles & system", Boolean(gb.systemInstruction?.parts?.[0]?.text?.length > 0 && gb.contents[0].role === "user" && gb.contents[1].role === "model"));

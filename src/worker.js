@@ -43,34 +43,72 @@ async function take(db, key, limit) {
 }
 const refund = (db, key) => db.prepare("UPDATE usage SET n = MAX(0, n - 1) WHERE key = ?1 AND day = ?2").bind(key, dayVN()).run();
 
-function cors(req, env) {
+function cors(req, env, allowEmptyOrigin = false) {
   const origin = req.headers.get("Origin") || "";
   const allow = String(env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
-  const ok = allow.includes("*") || allow.includes(origin);
+  const ok = origin ? (allow.includes("*") || allow.includes(origin)) : allowEmptyOrigin;
   return {
-    "Access-Control-Allow-Origin": ok ? origin : "null-denied",
+    "Access-Control-Allow-Origin": ok ? (origin || "*") : "null-denied",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Vary": "Origin",
   };
 }
 const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...h } });
 
+export function selectProvider(env) {
+  const pref = String(env.AI_PROVIDER || "").toLowerCase().trim();
+  if (pref === "anthropic" && env.ANTHROPIC_API_KEY) return "anthropic";
+  if (pref === "gemini" && env.GEMINI_API_KEY) return "gemini";
+  if (env.GEMINI_API_KEY) return "gemini";
+  if (env.ANTHROPIC_API_KEY) return "anthropic";
+  return null;
+}
+
+export function formatGeminiBody(messages) {
+  return {
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: messages.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+    generationConfig: { maxOutputTokens: 700 },
+  };
+}
+
+async function callGemini(env, messages) {
+  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(formatGeminiBody(messages)),
+  });
+  if (!r.ok) throw new Error("gemini " + r.status);
+  const j = await r.json();
+  return (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || "").join("");
+}
+
 async function callClaude(env, messages) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 700, system: SYSTEM, messages }),
+    body: JSON.stringify({ model: env.ANTHROPIC_MODEL || env.MODEL || "claude-haiku-4-5", max_tokens: 700, system: SYSTEM, messages }),
   });
   if (!r.ok) throw new Error("claude " + r.status);
   const j = await r.json();
   return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
 }
 
+const callAI = (env, provider, messages) => provider === "gemini" ? callGemini(env, messages) : callClaude(env, messages);
+
 export default {
   async fetch(req, env) {
-    const h = cors(req, env), url = new URL(req.url);
+    const url = new URL(req.url);
+    const isHealth = url.pathname === "/health" && req.method === "GET";
+    const h = cors(req, env, isHealth);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+    if (isHealth) {
+      if (h["Access-Control-Allow-Origin"] === "null-denied") return json({ error: "origin" }, 403, h);
+      const provider = selectProvider(env);
+      return json({ ok: true, configured: !!provider, provider }, 200, h);
+    }
     if (url.pathname !== "/help" || req.method !== "POST") return json({ error: "not_found" }, 404, h);
     if (h["Access-Control-Allow-Origin"] === "null-denied") return json({ error: "origin" }, 403, h);
 
@@ -89,11 +127,14 @@ export default {
     const chat = body.mode === "chat";
     if (chat && !input.message) return json({ error: "empty_message" }, 400, h);
 
+    const provider = selectProvider(env);
+    if (!provider) return json({ error: "no_api_key" }, 503, h);
+
     const used = await take(env.DB, key, limit);
     if (used == null) return json({ error: "limit", limit, remaining: 0 }, 429, h);
 
     try {
-      const text = await callClaude(env, chat ? chatMessages(input, body.history) : planMessages(input));
+      const text = await callAI(env, provider, chat ? chatMessages(input, body.history) : planMessages(input));
       if (chat) return json({ reply: text.trim().slice(0, 1200), remaining: limit - used }, 200, h);
       const plan = parsePlan(text);
       if (!plan) throw new Error("parse");
