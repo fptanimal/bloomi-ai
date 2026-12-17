@@ -1494,8 +1494,9 @@
       const ADMIN_EMAILS = ["chaulbfhl32805@gmail.com", "chaulbfhl3805@gmail.com"];
 
       /* ===== Cấu hình Trợ lý AI (Google Gemini API — gọi trực tiếp, không cần server trung gian) ===== */
-      const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
-      const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+      const GEMINI_DEFAULT_KEY = "";
+      const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
+      const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.8-flash"];
       let sharedGeminiKey = "", sharedGeminiModel = "";
 
       const AI_SYSTEM = `Bạn là trợ lý học tập trong ứng dụng Bloomi, đồng hành cùng học sinh Việt Nam (THCS, THPT).
@@ -1526,11 +1527,11 @@ Yêu cầu: 4 đến 6 bước, mỗi bước là một hành động nhỏ làm
         try { return (localStorage.getItem("gieo:gemini_key") || "").trim(); } catch (e) { return ""; }
       }
       function getGeminiKey() {
-        return getLocalGeminiKey() || sharedGeminiKey || "";
+        return getLocalGeminiKey() || sharedGeminiKey || GEMINI_DEFAULT_KEY;
       }
       function getGeminiModel() {
-        try { const m = (localStorage.getItem("gieo:gemini_model") || "").trim(); if (m) return m; } catch (e) { }
-        return sharedGeminiModel || GEMINI_DEFAULT_MODEL;
+        try { const m = (localStorage.getItem("gieo:gemini_model") || "").trim(); if (m && GEMINI_MODELS.includes(m)) return m; } catch (e) { }
+        return (sharedGeminiModel && GEMINI_MODELS.includes(sharedGeminiModel)) ? sharedGeminiModel : GEMINI_DEFAULT_MODEL;
       }
       function setLocalGeminiConfig(key, model) {
         const k = String(key || "").trim(), m = String(model || "").trim();
@@ -1541,7 +1542,7 @@ Yêu cầu: 4 đến 6 bước, mỗi bước là một hành động nhỏ làm
         return { key: k, model: m || GEMINI_DEFAULT_MODEL };
       }
       async function loadSharedAiConfig() {
-        if (!fbDb || !user) return;
+        if (!fbDb) return;
         try {
           const snap = await fbDb.collection("bloomi_meta").doc("ai").get();
           if (snap.exists) {
@@ -1656,7 +1657,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         dlg(`<h2>Cài đặt Gemini API Key</h2>
     <p class="small mut">Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> rồi dán vào đây. Key chỉ lưu trên trình duyệt này (hoặc do Admin đồng bộ qua Firebase).</p>
     <form class="gform" data-aikeymodal="1" novalidate>
-      <label>Gemini API Key<div class="pwbox"><input name="key" type="password" autocomplete="off" placeholder="AIza..." value="${esc(getLocalGeminiKey() || getGeminiKey())}"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
+      <label>Gemini API Key<div class="pwbox"><input name="key" type="password" autocomplete="off" placeholder="AQ... hoặc AIza..." value="${esc(getLocalGeminiKey() || getGeminiKey())}"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
       <label>Model Gemini<select name="model">${GEMINI_MODELS.map(m => `<option value="${m}"${getGeminiModel() === m ? " selected" : ""}>${m}</option>`).join("")}</select></label>
       <div id="aikeymsg" class="small mut aistatus"></div>
       <div class="btns">
@@ -2552,7 +2553,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /bloomi_meta/ai {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow write: if isAdmin();
     }
     match /bloomi_users/{userId} {
@@ -2939,7 +2940,6 @@ service cloud.firestore {
         clearTimeout(saveT); saveT = 0;
         user = null; guestMode = false; cloudReady = false; dbPermErr = false;
         adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
-        sharedGeminiKey = ""; sharedGeminiModel = "";
         admState.loaded = false; admState.users = []; admState.visits = [];
         try { sessionStorage.removeItem("gieo:guest"); } catch (e) { }
         KEY = null; S = blank(); editing = null; closeM();
@@ -3243,10 +3243,10 @@ service cloud.firestore {
       </form>
     </section>
     <section class="sec">
-      <h2>Trợ lý AI (Gemini API Key) ${getGeminiKey() ? `<span class="tag mid" style="vertical-align:middle">${getLocalGeminiKey() ? "Đã lưu trên máy" : "Đã đồng bộ Firebase"}</span>` : `<span class="tag" style="vertical-align:middle">Chưa có key</span>`}</h2>
-      <p class="small mut">Lấy API key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> rồi dán vào đây. Key sẽ lưu trên máy này và tự động đồng bộ qua Firebase cho học sinh đã đăng nhập (nếu Firestore Rules đã mở quyền <code>bloomi_meta/ai</code>). Nên giới hạn HTTP referrer <code>https://fptanimal.github.io/*</code> trong Google Cloud Console.</p>
+      <h2>Trợ lý AI (Gemini API Key) ${getGeminiKey() ? `<span class="tag mid" style="vertical-align:middle">${getLocalGeminiKey() ? "Đã lưu trên máy" : sharedGeminiKey ? "Đang dùng key mặc định (Firebase)" : "Key mặc định"}</span>` : `<span class="tag" style="vertical-align:middle">Chưa cấu hình</span>`}</h2>
+      <p class="small mut">Quản trị viên dán Gemini API Key tại đây một lần rồi bấm <b>Lưu API Key</b>: key sẽ được lưu trong Firestore (<code>bloomi_meta/ai</code>) để <b>tất cả mọi người (cả học sinh đăng nhập lẫn Khách)</b> tự động dùng làm key mặc định mà không cần lộ key trong code GitHub. Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và nên giới hạn HTTP referrer <code>https://fptanimal.github.io/*</code> trong Google Cloud Console.</p>
       <form class="frm" data-aikey="1" novalidate style="max-width:560px">
-        <label>Gemini API Key<div class="pwbox"><input name="key" type="password" autocomplete="off" placeholder="AIza..." value="${esc(getGeminiKey())}"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
+        <label>Gemini API Key<div class="pwbox"><input name="key" type="password" autocomplete="off" placeholder="AQ... hoặc AIza..." value="${esc(getGeminiKey())}"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
         <label>Model Gemini<select name="model">${GEMINI_MODELS.map(m => `<option value="${m}"${getGeminiModel() === m ? " selected" : ""}>${m}</option>`).join("")}</select></label>
         <div class="frm-act" style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="submit">Lưu API Key</button>
@@ -3561,10 +3561,10 @@ service cloud.firestore {
               sharedGeminiKey = key; sharedGeminiModel = model; synced = true;
             } catch (err) { }
           }
-          toast(synced ? "Đã lưu Gemini API Key & đồng bộ cho học sinh" : "Đã lưu Gemini API Key trên trình duyệt này");
+          toast(synced ? "Đã lưu Gemini API Key mặc định cho tất cả mọi người" : "Đã lưu Gemini API Key trên trình duyệt này");
           await testGeminiKey(key, model);
           if (!synced && fbDb && isAdminUser() && $("#aiconn")) {
-            $("#aiconn").textContent += " (Chưa đồng bộ được cho học sinh khác: hãy cập nhật Firestore Rules thêm mục bloomi_meta/ai rồi bấm Lưu lại.)";
+            $("#aiconn").textContent += " (Chưa đồng bộ được cho tất cả mọi người: hãy cập nhật Firestore Rules thêm mục bloomi_meta/ai với allow read: if true; rồi bấm Lưu lại.)";
           }
           return;
         }
@@ -3711,6 +3711,7 @@ service cloud.firestore {
           fbAuth.languageCode = "vi";
           fbDb = window.firebase.firestore();
           try { fbDb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
+          loadSharedAiConfig();
           try { if (FIREBASE_CONFIG.measurementId && window.firebase.analytics && location.protocol !== "file:") window.firebase.analytics(); } catch (e) { }
         } catch (e) {
           console.error("Bloomi Firebase init error:", e);

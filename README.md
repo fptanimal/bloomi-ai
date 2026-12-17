@@ -4,20 +4,18 @@
 
 ## Cấu trúc thư mục
 
-- `index.html`: Toàn bộ giao diện web Bloomi tự chạy độc lập (Firebase Auth/Firestore, Pomodoro, Vườn lúa, Phân tích học tập, Quản trị viên, và Trợ lý Gemini AI gọi trực tiếp từ trình duyệt).
+- `index.html`: Toàn bộ giao diện web Bloomi tự chạy độc lập (Firebase Auth/Firestore, Pomodoro, Vườn lúa, Phân tích học tập, Quản trị viên, và Trợ lý Gemini AI gọi trực tiếp từ trình duyệt bằng model `gemini-3.5-flash-lite`).
 
-## Cách sử dụng & bật Trợ lý Gemini AI
+## Bật Trợ lý Gemini AI mặc định cho tất cả mọi người
 
-1. Mở trực tiếp `index.html` trên trình duyệt hoặc bật **GitHub Pages** từ nhánh `main` (thư mục gốc `/`).
-2. Lấy **Gemini API Key** miễn phí tại [Google AI Studio](https://aistudio.google.com/apikey).
-3. Dán API key vào ứng dụng (không dán trực tiếp key vào code GitHub để tránh bị Google thu hồi tự động):
-   - **Cho Quản trị viên (`#admin`):** Đăng nhập tài khoản Admin → cuộn xuống mục **Trợ lý AI (Gemini API Key)** → dán key và bấm **Lưu API Key** để lưu trên máy và đồng bộ qua Firebase cho học sinh đã đăng nhập.
-   - **Cho từng học sinh / khách:** Bấm **Bị kẹt** ở một bài tập → **Cài đặt Gemini API Key** để lưu key riêng trên trình duyệt.
-4. *(Khuyến nghị bảo mật)* Trong **Google Cloud Console**, giới hạn **HTTP referrers** của Gemini API key chỉ cho phép `https://fptanimal.github.io/*`.
-5. *(Để đồng bộ key cho mọi học sinh đã đăng nhập)* Thêm mục `bloomi_meta/ai` vào **Firestore Rules** (đã có sẵn trong mẫu Rules của trang Admin):
+Vì GitHub tự động chặn đẩy API key trực tiếp lên repository công khai, key mặc định được lưu qua **Cloud Firestore (`bloomi_meta/ai`)** để mọi học sinh và khách đều tự động tải về dùng:
+
+1. Trong **Firebase Console → Firestore Database → Rules**, thêm mục sau rồi bấm **Publish** (đã có sẵn trong mẫu Rules trên web):
    ```
    match /bloomi_meta/ai {
-     allow read: if request.auth != null;
+     allow read: if true;
      allow write: if isAdmin();
    }
    ```
+2. Mở trang Quản trị viên (`#admin`) → mục **Trợ lý AI (Gemini API Key)** → dán Gemini API Key (`AQ...` hoặc `AIza...` từ [Google AI Studio](https://aistudio.google.com/apikey)) → bấm **Lưu API Key**.
+3. *(Khuyến nghị bảo mật)* Trong **Google Cloud Console**, giới hạn **HTTP referrers** của Gemini API key chỉ cho phép `https://fptanimal.github.io/*`.
