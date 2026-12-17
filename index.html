@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bloomi</title>
+  <meta name="theme-color" content="#f5efe3">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a6650'/%3E%3Cpath d='M32 52V30M32 36C32 26 26 20 18 20c0 9 5 16 14 16zM32 40c0-9 6-15 15-15 0 9-6 15-15 15z' fill='none' stroke='%23fffdfa' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="description"
+    content="Bloomi giúp học sinh chọn việc ưu tiên mỗi ngày, học theo Pomodoro và theo dõi tiến độ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Patrick+Hand&family=Playfair+Display:wght@900&display=swap"
+    rel="stylesheet">
+  <script>
+    /* Áp dụng giao diện đã chọn trước khi vẽ trang để tránh nháy màu */
+    try { var th = localStorage.getItem("gieo:theme"); if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) { }
+  </script>
+  <style>
+    /* ===== Màu: giấy vở, mực xanh, bút đỏ của thầy cô, bút dạ quang ===== */
+    :root {
+      --paper: #fffdfa;
+      --rule: #f3ede1;
+      --line: #e6dccb;
+      --margin: #e08a80;
+      --ink: #3a3128;
+      --muted: #75685a;
+      --blue: #7a6650;
+      --on-blue: #fffdfa;
+      --blue-soft: #f4ecdc;
+      --red: #c8312f;
+      --green: #1f8a4c;
+      --hl: #fbe58a;
+      --on-hl: #3a3128;
+      --note: #fff6d6;
+      --cover: #f5efe3;
+      --on-cover: #3a3128;
+      --navhover: rgba(60, 45, 20, .07);
+      --navline: rgba(60, 45, 20, .3);
+      --tape: rgba(205, 180, 130, .5);
+      --leaf1: #59b878;
+      --leaf2: #2f9158;
+      --stem: #2b7a48;
+      --seed: #8a5a2c;
+      --gold: #ffd23f;
+      --display: "Playfair Display", Georgia, "Times New Roman", serif;
+      --hand: "Patrick Hand", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      --body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #211b14;
+        --rule: #2a2219;
+        --line: #41362a;
+        --margin: #ff8a7e;
+        --ink: #f1e8d8;
+        --muted: #b9aa90;
+        --blue: #d8b783;
+        --on-blue: #2a2016;
+        --blue-soft: #3a2f22;
+        --red: #ff8f85;
+        --green: #5fd592;
+        --hl: #f2d84a;
+        --note: #33301a;
+        --cover: #17120d;
+        --on-cover: #f1e8d8;
+        --navhover: rgba(255, 255, 255, .1);
+        --navline: rgba(255, 255, 255, .35);
+        --tape: rgba(216, 183, 131, .4);
+        --leaf1: #6fd08c;
+        --leaf2: #3fae6c;
+        --stem: #3d9a5c;
+        --seed: #c08a4c;
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #211b14;
+      --rule: #2a2219;
+      --line: #41362a;
+      --margin: #ff8a7e;
+      --ink: #f1e8d8;
+      --muted: #b9aa90;
+      --blue: #d8b783;
+      --on-blue: #2a2016;
+      --blue-soft: #3a2f22;
+      --red: #ff8f85;
+      --green: #5fd592;
+      --hl: #f2d84a;
+      --note: #33301a;
+      --cover: #17120d;
+      --on-cover: #f1e8d8;
+      --navhover: rgba(255, 255, 255, .1);
+      --navline: rgba(255, 255, 255, .35);
+      --tape: rgba(216, 183, 131, .4);
+      --leaf1: #6fd08c;
+      --leaf2: #3fae6c;
+      --stem: #3d9a5c;
+      --seed: #c08a4c;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      accent-color: var(--blue);
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--display);
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: -.005em
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4.4vw, 2.7rem)
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px
+    }
+
+    h3 {
+      font-size: 1.15rem
+    }
+
+    p {
+      margin: 0 0 .8em;
+      max-width: 68ch
+    }
+
+    b {
+      font-weight: 700
+    }
+
+    .mut {
+      color: var(--muted)
+    }
+
+    .small {
+      font-size: .875rem
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px
+    }
+
+    mark {
+      background: linear-gradient(transparent 55%, var(--hl) 55% 92%, transparent 92%);
+      color: inherit;
+      padding: 0 4px;
+      margin: 0 -4px
+    }
+
+    /* ===== Khung: bìa vở bên trái, trang giấy bên phải ===== */
+    .app {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 26px 14px;
+      background: var(--cover);
+      color: var(--on-cover)
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 8px 22px
+    }
+
+    .brand .ic {
+      width: 34px;
+      height: 34px;
+      stroke-width: 1.6
+    }
+
+    .brand b {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 1.6rem;
+      line-height: 1
+    }
+
+    .brand small {
+      display: block;
+      font-size: .72rem;
+      opacity: .8;
+      line-height: 1.3;
+      margin-top: 2px
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .95rem
+    }
+
+    nav a:hover {
+      background: var(--navhover)
+    }
+
+    nav a.on {
+      background: var(--hl);
+      color: var(--on-hl)
+    }
+
+    nav .short {
+      display: none
+    }
+
+    .themebtn {
+      margin-top: auto;
+      background: none;
+      border: 1px solid var(--navline);
+      color: inherit;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer
+    }
+
+    .themebtn:hover {
+      background: var(--navhover)
+    }
+
+    nav :focus-visible {
+      outline-color: var(--blue)
+    }
+
+    nav {
+      border-right: 1px solid var(--line)
+    }
+
+    .ic {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    main {
+      position: relative;
+      padding: 40px clamp(20px, 5vw, 64px) 96px 104px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0 35px, var(--rule) 35px 36px)
+    }
+
+    main::before {
+      content: "";
+      position: absolute;
+      left: 72px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--margin);
+      opacity: .6
+    }
+
+    .page {
+      max-width: 1000px
+    }
+
+    /* ===== Chữ và nút ===== */
+    .hero {
+      margin-bottom: 28px
+    }
+
+    .date {
+      font-family: var(--hand);
+      font-size: 1.35rem;
+      margin: 0 0 4px
+    }
+
+    .lead {
+      font-size: 1.1rem;
+      margin-top: 10px
+    }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--hand);
+      font-size: 1rem;
+      color: var(--red);
+      border: 2px solid var(--red);
+      border-radius: 6px;
+      padding: 0 8px;
+      transform: rotate(-3deg);
+      margin-left: 10px
+    }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 0
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 2px solid var(--blue);
+      background: var(--blue);
+      color: var(--on-blue);
+      cursor: pointer
+    }
+
+    .btn:hover {
+      filter: brightness(1.08)
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--blue)
+    }
+
+    .btn.ghost:hover {
+      background: var(--blue-soft);
+      filter: none
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .lnk {
+      font: inherit;
+      font-weight: 600;
+      font-size: .9rem;
+      min-height: 36px;
+      padding: 4px 10px;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      color: var(--blue);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px
+    }
+
+    .lnk:hover {
+      background: var(--blue-soft)
+    }
+
+    .lnk.danger {
+      color: var(--red)
+    }
+
+    .lnk.go {
+      text-decoration: none;
+      border: 1.5px solid var(--blue)
+    }
+
+    /* ===== Phần nội dung ngăn bằng nét đứt, không dùng thẻ ===== */
+    .sec {
+      padding: 22px 0;
+      border-top: 2px dashed var(--line)
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 0 44px;
+      align-items: start
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .row:last-child {
+      border-bottom: 0
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere
+    }
+
+    .t {
+      font-weight: 600
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 2px
+    }
+
+    .acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      justify-content: flex-end;
+      max-width: 250px
+    }
+
+    .tag {
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 0 8px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: var(--blue)
+    }
+
+    .tag.hi {
+      background: transparent;
+      color: var(--red);
+      border: 1.5px solid var(--red)
+    }
+
+    .tag.mid {
+      background: var(--hl);
+      color: var(--on-hl)
+    }
+
+    .tag.lo {
+      background: transparent;
+      color: var(--green);
+      border: 1.5px solid var(--green)
+    }
+
+    .done .t {
+      text-decoration: line-through;
+      opacity: .6
+    }
+
+    .chk {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 0;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--blue);
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer
+    }
+
+    .chk:hover {
+      background: var(--blue-soft)
+    }
+
+    .done .chk {
+      background: var(--blue);
+      color: var(--on-blue)
+    }
+
+    /* Giấy ghi chú: dùng cho gợi ý và nhận xét */
+    .note {
+      position: relative;
+      background: var(--note);
+      color: var(--ink);
+      padding: 14px 16px;
+      border-radius: 4px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .1);
+      max-width: 68ch;
+      margin: 14px 0 0
+    }
+
+    .note p:last-child {
+      margin-bottom: 0
+    }
+
+    .sticker {
+      position: relative;
+      background: var(--note);
+      padding: 22px 18px 16px;
+      border-radius: 4px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .1);
+      transform: rotate(1.2deg);
+      text-align: center
+    }
+
+    .sticker::before,
+    .note.taped::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      width: 84px;
+      height: 22px;
+      margin-left: -42px;
+      background: var(--tape);
+      transform: rotate(-2deg)
+    }
+
+    .sticker .plant {
+      width: 150px;
+      height: auto
+    }
+
+    .side {
+      padding-top: 6px
+    }
+
+    .side .sec:first-child {
+      border-top: 0;
+      padding-top: 0
+    }
+
+    /* ===== Biểu mẫu ===== */
+    .frm {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end
+    }
+
+    .frm label,
+    .sec>label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    label.small {
+      display: block
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 4px;
+      padding: 9px 12px;
+      font: inherit;
+      font-weight: 400;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 8px
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue);
+      outline: 0
+    }
+
+    input[type=checkbox] {
+      display: inline-block;
+      width: 20px;
+      min-height: 20px;
+      margin: 0 8px 0 0;
+      vertical-align: middle
+    }
+
+    .frm-act {
+      display: flex;
+      gap: 8px
+    }
+
+    /* ===== Thống kê dạng dòng chữ, không dùng ô số ===== */
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px 28px;
+      margin: 0
+    }
+
+    .facts dt {
+      color: var(--muted);
+      font-size: .88rem
+    }
+
+    .facts dd {
+      margin: 0;
+      font-family: var(--hand);
+      font-size: 2.2rem;
+      line-height: 1.1
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--blue-soft);
+      overflow: hidden;
+      margin: 8px 0
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+      border-radius: 99px;
+      transition: width .4s
+    }
+
+    .chart {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      height: 190px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--ink)
+    }
+
+    .chart>div {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      height: 100%;
+      font-size: .8rem;
+      color: var(--muted)
+    }
+
+    .chart i {
+      display: block;
+      width: 70%;
+      max-width: 44px;
+      min-height: 3px;
+      background: var(--blue);
+      border-radius: 4px 4px 0 0
+    }
+
+    .daylbl {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: .8rem;
+      color: var(--muted);
+      text-align: center
+    }
+
+    .daylbl span {
+      flex: 1
+    }
+
+    /* Thước kẻ đo mức độ trì hoãn */
+    .ruler {
+      position: relative;
+      height: 46px;
+      margin: 22px 0 6px;
+      background: var(--hl);
+      border: 2px solid var(--on-hl);
+      border-radius: 4px;
+      background-image: repeating-linear-gradient(to right, var(--on-hl) 0 1.5px, transparent 1.5px 5%), repeating-linear-gradient(to right, var(--on-hl) 0 1.5px, transparent 1.5px 25%);
+      background-size: 100% 12px, 100% 22px;
+      background-repeat: no-repeat;
+      background-position: 0 0
+    }
+
+    .ruler .mark {
+      position: absolute;
+      top: -16px;
+      left: var(--p);
+      width: 0;
+      height: 0;
+      margin-left: -11px;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid var(--red)
+    }
+
+    .rlab {
+      display: flex;
+      justify-content: space-between;
+      font-size: .85rem;
+      color: var(--muted)
+    }
+
+    .score {
+      font-family: var(--hand);
+      font-size: 3.4rem;
+      line-height: 1
+    }
+
+    /* ===== Pomodoro ===== */
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 6px
+    }
+
+    .mode {
+      font: inherit;
+      text-align: left;
+      padding: 12px 14px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    .mode span {
+      display: block;
+      color: var(--muted);
+      font-size: .88rem
+    }
+
+    .mode.sel {
+      border-color: var(--blue);
+      background: var(--blue-soft)
+    }
+
+    .clockbox {
+      padding: 6px 0 24px
+    }
+
+    .clock {
+      font-family: var(--hand);
+      font-size: clamp(4.5rem, 16vw, 8rem);
+      line-height: 1;
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+      background: linear-gradient(transparent 62%, var(--hl) 62% 90%, transparent 90%)
+    }
+
+    .pbar {
+      height: 8px;
+      max-width: 420px;
+      border-radius: 99px;
+      background: var(--blue-soft);
+      overflow: hidden;
+      margin: 6px 0 14px
+    }
+
+    .pbar i {
+      display: block;
+      height: 100%;
+      background: var(--blue)
+    }
+
+    /* ===== Cây lúa trong vườn ===== */
+    .plant {
+      display: block;
+      width: 100%;
+      height: auto
+    }
+
+    .f-l1 {
+      fill: var(--leaf1)
+    }
+
+    .f-l2 {
+      fill: var(--leaf2)
+    }
+
+    .f-stem {
+      stroke: var(--stem)
+    }
+
+    .f-pot {
+      fill: var(--pot)
+    }
+
+    .f-pot2 {
+      fill: var(--pot2)
+    }
+
+    .f-seed {
+      fill: var(--seed)
+    }
+
+    .f-fruit {
+      fill: var(--fruit)
+    }
+
+    .f-petal {
+      fill: var(--petal)
+    }
+
+    .f-gold {
+      fill: var(--gold)
+    }
+
+    .f-shadow {
+      fill: #000;
+      opacity: .12
+    }
+
+    .f-l3 {
+      fill: #c2c75a
+    }
+
+    .f-gr {
+      fill: #8cc152
+    }
+
+    .f-gy {
+      fill: #e8b923
+    }
+
+    .f-soil {
+      fill: #8a5a2c
+    }
+
+    .f-water {
+      stroke: #9fd0ee
+    }
+
+    .journey {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0 10px;
+      margin: 0;
+      list-style: none
+    }
+
+    .journey li {
+      flex: 1 0 96px;
+      text-align: center;
+      font-size: .8rem;
+      color: var(--muted)
+    }
+
+    .journey li.cur {
+      color: var(--blue);
+      font-weight: 700
+    }
+
+    .journey li.off {
+      opacity: .4;
+      filter: grayscale(.7)
+    }
+
+    .journey .plant {
+      width: 84px;
+      margin: 0 auto
+    }
+
+    .coll {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px
+    }
+
+    .coll div {
+      width: 64px;
+      text-align: center;
+      font-size: .75rem;
+      color: var(--muted)
+    }
+
+    .gardenhero {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: center
+    }
+
+    .empty {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 0;
+      color: var(--muted)
+    }
+
+    .empty .plant {
+      width: 72px;
+      flex-shrink: 0
+    }
+
+    /* ===== Thông báo, nhắc nhở, hộp thoại ===== */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 20px);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      max-width: calc(100vw - 32px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      z-index: 60
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0)
+    }
+
+    #rem {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      width: min(360px, calc(100vw - 28px))
+    }
+
+    #rem .note {
+      margin: 0
+    }
+
+    #cel {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      z-index: 50;
+      width: min(420px, calc(100vw - 28px));
+      transform: translate(-50%, -160%);
+      transition: transform .45s ease;
+      pointer-events: none
+    }
+
+    #cel.show {
+      transform: translate(-50%, 0)
+    }
+
+    .celbox {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--note);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 2px solid var(--blue);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .25)
+    }
+
+    .celbox .plant {
+      width: 56px;
+      flex-shrink: 0
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(10, 16, 40, .55)
+    }
+
+    .dlg {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 24px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 6px 6px 0 var(--blue)
+    }
+
+    .dlg h2 {
+      margin-bottom: 8px
+    }
+
+    .dlg .btns {
+      justify-content: flex-start
+    }
+
+    .q {
+      font-size: 1.1rem
+    }
+
+    @media (max-width:900px) {
+      .cols {
+        display: block
+      }
+
+      .side {
+        margin-top: 10px
+      }
+
+      .gardenhero {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (max-width:760px) {
+      nav {
+        border-right: 0
+      }
+
+      .app {
+        display: block
+      }
+
+      nav {
+        position: fixed;
+        inset: auto 0 0 0;
+        height: auto;
+        flex-direction: row;
+        gap: 0;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+        z-index: 30;
+        border-top: 2px solid var(--margin)
+      }
+
+      .brand,
+      .navfoot,
+      nav .full {
+        display: none
+      }
+
+      nav .short {
+        display: block
+      }
+
+      nav a {
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 0;
+        font-size: .66rem;
+        text-align: center
+      }
+
+      nav .ic {
+        width: 22px;
+        height: 22px
+      }
+
+      main {
+        padding: 24px 16px 104px 40px
+      }
+
+      main::before {
+        left: 22px
+      }
+
+      #toast {
+        bottom: 88px
+      }
+
+      .acts {
+        max-width: none;
+        justify-content: flex-start
+      }
+
+      .row {
+        flex-wrap: wrap
+      }
+
+      .row .acts {
+        flex-basis: 100%;
+        margin-left: 40px
+      }
+    }
+
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--paper);
+      background-image: repeating-linear-gradient(to bottom, transparent 0 35px, var(--rule) 35px 36px);
+      overflow: auto
+    }
+
+    #gate[hidden] {
+      display: none
+    }
+
+    .ghead {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px
+    }
+
+    .ghead .plant {
+      width: 38px;
+      height: auto;
+      flex-shrink: 0
+    }
+
+    .gtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--blue-soft);
+      border-radius: 8px;
+      margin: 12px 0 8px
+    }
+
+    .gtab {
+      font: inherit;
+      font-weight: 700;
+      font-size: .92rem;
+      min-height: 38px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer
+    }
+
+    .gtab.on {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .12)
+    }
+
+    .gform {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px
+    }
+
+    .gform label {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    .pwbox {
+      position: relative
+    }
+
+    .pwbox input {
+      padding-right: 64px
+    }
+
+    .pwbtn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 0;
+      color: var(--blue);
+      font: inherit;
+      font-size: .8rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer
+    }
+
+    .pwbtn:hover {
+      background: var(--blue-soft)
+    }
+
+    .gdiv {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: .82rem
+    }
+
+    .gdiv::before,
+    .gdiv::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line)
+    }
+
+    .gbtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 16px;
+      font: inherit;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    .gbtn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft)
+    }
+
+    .gbtn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0
+    }
+
+    .gmsg {
+      margin-top: 10px;
+      min-height: 1.4em;
+      white-space: pre-line;
+      overflow-wrap: anywhere
+    }
+
+    .gmsg.err {
+      color: var(--red);
+      font-weight: 600
+    }
+
+    .gmsg.ok {
+      color: var(--green);
+      font-weight: 600
+    }
+
+    .navfoot {
+      margin-top: auto;
+      display: grid;
+      gap: 8px
+    }
+
+    .navfoot .themebtn {
+      margin-top: 0
+    }
+
+    .acct {
+      font-size: .8rem;
+      overflow-wrap: anywhere;
+      opacity: .9
+    }
+
+    .accard {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px
+    }
+
+    .av {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--hl);
+      color: var(--on-hl);
+      border: 2px solid var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      overflow: hidden
+    }
+
+    .av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .codebox {
+      font-family: Consolas, monospace;
+      font-size: .8rem;
+      background: var(--blue-soft);
+      padding: 10px 12px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 8px 0
+    }
+
+    .dlg.wide {
+      max-width: 740px
+    }
+
+    .admbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    @media (max-width:640px) {
+      .admbar {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .tblwrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper)
+    }
+
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+      min-width: 680px
+    }
+
+    .tbl th,
+    .tbl td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    .tbl th {
+      background: var(--blue-soft);
+      color: var(--ink);
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .tbl tr:last-child td {
+      border-bottom: 0
+    }
+
+    .tbl tr:hover td {
+      background: var(--navhover)
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      margin-right: 6px;
+      vertical-align: middle
+    }
+
+    .dot.on {
+      background: var(--green)
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important;
+        animation: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <noscript>
+    <p style="padding:24px;font:16px system-ui">Bloomi cần bật JavaScript để chạy. Hãy bật JavaScript trong trình duyệt
+      rồi tải lại trang.</p>
+  </noscript>
+  <div class="app">
+    <nav id="nav" aria-label="Điều hướng chính"></nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <div id="rem" aria-live="polite"></div>
+  <div id="cel" role="status"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal"></div>
+  <div id="gate" hidden></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      /* ===== Cấu hình Firebase (Authentication + Cloud Firestore + Analytics) ===== */
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBTg8aSKwO5IVYxf5MQRl2_ckqohLUfiws",
+        authDomain: "ftcchan-320ae.firebaseapp.com",
+        databaseURL: "https://ftcchan-320ae-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "ftcchan-320ae",
+        storageBucket: "ftcchan-320ae.firebasestorage.app",
+        messagingSenderId: "72438746393",
+        appId: "1:72438746393:web:5900dfe8862cbdccae8988",
+        measurementId: "G-S8SFKXWW65"
+      };
+      const CFG = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+      const CLOUD = CFG && !!(window.firebase && window.firebase.auth && window.firebase.firestore);
+      /* Email Quản trị viên mặc định (đăng nhập tài khoản này sẽ vào thẳng trang Quản trị viên #admin) */
+      const ADMIN_EMAILS = ["chaulbfhl32805@gmail.com", "chaulbfhl3805@gmail.com"];
+
+
+      /* ================= Tiện ích ================= */
+      const $ = s => document.querySelector(s);
+      const uid = () => Math.random().toString(36).slice(2, 9);
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const pad = n => String(n).padStart(2, "0");
+      const ds = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const today = () => ds(new Date());
+      const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ds(d); };
+      const lastDays = n => Array.from({ length: n }, (_, i) => addDays(i - n + 1));
+      const daysTo = s => Math.round((new Date(s + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
+      const when = s => { const d = daysTo(s); return d < 0 ? `quá hạn ${-d} ngày` : d === 0 ? "hôm nay" : d === 1 ? "ngày mai" : `sau ${d} ngày`; };
+      const fmtDate = s => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
+      const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+      const DOW = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+
+      const MODES = {
+        easy: { name: "Easy Start", focus: 10, brk: 3 },
+        classic: { name: "Classic", focus: 25, brk: 5 },
+        deep: { name: "Deep Focus", focus: 40, brk: 10 }
+      };
+      const TH = [0, 5, 12, 22, 34, 48];                 // GP cần để lên giai đoạn 1..6
+      const STAGES = ["Hạt thóc", "Nảy mầm", "Mạ non", "Đẻ nhánh", "Trổ bông", "Lúa chín"];
+      const CAP = 15;                                    // GP tối đa mỗi ngày
+      const RANGE = { cur: [0, 10], goal: [0, 10], est: [5, 240], minutes: [10, 600], min: [5, 240] };
+
+      /* ================= Dữ liệu ================= */
+      let KEY = CLOUD ? null : "gieo:v1";
+      const blank = () => ({
+        profile: { nick: "", minutes: 90 },
+        subjects: [], tests: [], assignments: [], tasks: [], sessions: [], postLog: [],
+        skip: {}, remind: { on: true, time: "19:00" }, snooze: 0,
+        mode: "classic", ptask: "", timer: null, autoDay: "", allDay: "", demo: false,
+        garden: { gp: 0, cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0 }
+      });
+      function load() {
+        let raw = null;
+        try { if (KEY) raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+        return normalize(raw);
+      }
+      function normalize(raw) {
+        const b = blank();
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return b;
+        const s = Object.assign(b, raw);
+        ["subjects", "tests", "assignments", "tasks", "sessions", "postLog"].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+        const obj = (v, d) => Object.assign({}, d, v && typeof v === "object" && !Array.isArray(v) ? v : {});
+        const d = blank();
+        s.profile = obj(raw.profile, d.profile);
+        s.remind = obj(raw.remind, d.remind);
+        s.garden = obj(raw.garden, d.garden);
+        s.garden.awarded = obj(s.garden.awarded, {});
+        s.garden.day = obj(s.garden.day, d.garden.day);
+        if (!Array.isArray(s.garden.harvests)) s.garden.harvests = [];
+        s.skip = obj(s.skip, {});
+        if (!MODES[s.mode]) s.mode = "classic";
+        return s;
+      }
+      let S = load(), editing = null, current = "";
+      let warnedSave = false;
+      function save() {
+        S.rev = Date.now();
+        if (user) queueRemote();
+        if (!KEY) return;
+        try { localStorage.setItem(KEY, JSON.stringify(S)); }
+        catch (e) { if (!warnedSave) { warnedSave = true; setTimeout(() => toast("Trình duyệt đang chặn lưu dữ liệu. Dữ liệu sẽ mất khi bạn đóng hoặc tải lại trang."), 0); } }
+      }
+
+      /* ================= Thông báo ================= */
+      let toastT = 0, celT = 0;
+      function toast(m) {
+        const t = $("#toast"); t.textContent = m; t.classList.add("show");
+        clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800);
+      }
+      function celebrate(title, msg) {
+        const e = $("#cel");
+        e.innerHTML = `<div class="celbox">${plantSVG(6, "Chúc mừng")}<div><b>${esc(title)}</b><div class="mut small">${esc(msg)}</div></div></div>`;
+        e.classList.add("show"); clearTimeout(celT); celT = setTimeout(() => e.classList.remove("show"), 4200);
+      }
+      function notify(a, b) {
+        toast(`${a} ${b}`);
+        try { if ("Notification" in window && Notification.permission === "granted") new Notification(a, { body: b }); } catch (e) { }
+      }
+
+      /* ================= Truy cập dữ liệu ================= */
+      const cleanName = s => String(s || "").replace(/\s+/g, " ").trim();
+      const sameName = (a, b) => cleanName(a).toLocaleLowerCase("vi") === cleanName(b).toLocaleLowerCase("vi");
+      function ensureSubject(name) {
+        const n = cleanName(name), f = S.subjects.find(x => sameName(x.name, n));
+        if (f) return f.id;
+        const s = { id: uid(), name: n, cur: null, goal: null, weak: "" };
+        S.subjects.push(s); return s.id;
+      }
+      const subj = id => S.subjects.find(x => x.id === id);
+      const sname = id => (subj(id) || {}).name || "Khác";
+      const gapOf = id => { const s = subj(id); return s && s.cur != null && s.goal != null ? Math.max(0, s.goal - s.cur) : 0; };
+      const todays = () => S.tasks.filter(t => t.date === today());
+      const tsub = t => t.subjectId ? sname(t.subjectId) : (t.subjectLabel || "");
+
+      /* ================= Xếp hạng việc ưu tiên (luật rõ ràng trong code) ================= */
+      function candidates() {
+        const out = [], skipped = new Set(S.skip[today()] || []);
+        const push = c => { if (!skipped.has(c.key)) out.push(c); };
+        S.assignments.forEach(a => {
+          if (a.done) return;
+          const d = a.deadline ? daysTo(a.deadline) : 30, g = gapOf(a.subjectId);
+          const base = d < 0 ? 55 : d === 0 ? 50 : d === 1 ? 40 : d <= 3 ? 30 : d <= 7 ? 15 : 5;
+          push({
+            key: "a:" + a.id, title: a.title, subjectId: a.subjectId, score: base + Math.min(15, g * 3), min: a.est || 30, deadline: a.deadline || "",
+            reason: a.deadline ? `Deadline ${when(a.deadline)}${g > 0 ? `. Môn này còn cách mục tiêu ${g.toFixed(1)} điểm` : ""}` : "Bài tập chưa hoàn thành"
+          });
+        });
+        S.tests.forEach(x => {
+          const d = daysTo(x.date);
+          if (d < 0 || d > 14) return;
+          const base = d <= 1 ? 45 : d <= 3 ? 35 : d <= 7 ? 25 : 10;
+          push({
+            key: "t:" + x.id, title: `Ôn tập ${sname(x.subjectId)}${x.topic ? ": " + x.topic : ""}`, subjectId: x.subjectId,
+            score: base + Math.min(15, gapOf(x.subjectId) * 3), min: 30, deadline: x.date, reason: `Kiểm tra ${when(x.date)}`
+          });
+        });
+        S.subjects.forEach(s => {
+          if (!s.weak || gapOf(s.id) <= 0) return;
+          push({
+            key: "w:" + s.id, title: `Củng cố ${s.name}: ${s.weak}`, subjectId: s.id,
+            score: 10 + Math.min(15, gapOf(s.id) * 3), min: 20, deadline: "", reason: "Nội dung bạn ghi cần cải thiện, điểm hiện tại thấp hơn mục tiêu"
+          });
+        });
+        return out.sort((a, b) => b.score - a.score);
+      }
+      function generate() {
+        if (!S.assignments.length && !S.tests.length && !S.subjects.length) return { n: 0, why: "empty" };
+        const t = today(), cur = todays(), have = new Set(cur.map(x => x.key).filter(Boolean));
+        const avail = (S.profile.minutes || 0) - sum(cur, x => x.min);
+        if (avail < 15) return { n: 0, why: "full" };
+        let left = Math.floor(avail * 0.9), n = 0;
+        for (const c of candidates()) {
+          if (n >= 5) break;
+          if (have.has(c.key) || c.min > left) continue;
+          S.tasks.push({
+            id: uid(), date: t, title: c.title, subjectId: c.subjectId, min: c.min, deadline: c.deadline, key: c.key, done: false, manual: false,
+            priority: c.score >= 35 ? "Cao" : c.score >= 20 ? "Trung bình" : "Thấp", reason: c.reason
+          });
+          left -= c.min; n++;
+        }
+        save();
+        return { n, why: n ? "" : "none" };
+      }
+      function autoSuggest(p) {
+        if (p === "profile" || S.autoDay === today() || todays().length) return;
+        if (!S.assignments.length && !S.tests.length && !S.subjects.length) return;
+        S.autoDay = today();
+        const r = generate(); save();
+        if (r.n) toast(`Đã chọn sẵn ${r.n} việc cho hôm nay`);
+      }
+      function setTaskDone(id, v) {
+        const t = S.tasks.find(x => x.id === id); if (!t) return;
+        t.done = v;
+        if (t.key && t.key.startsWith("a:")) { const a = S.assignments.find(x => x.id === t.key.slice(2)); if (a) a.done = v; }
+      }
+      function setAssignDone(id, v) {
+        const a = S.assignments.find(x => x.id === id); if (!a) return;
+        a.done = v; S.tasks.forEach(t => { if (t.key === "a:" + id) t.done = v; });
+      }
+      function removeItem(kind, id) {
+        if (kind === "subjects") {
+          const name = sname(id);
+          S.tests = S.tests.filter(x => x.subjectId !== id);
+          S.assignments = S.assignments.filter(x => x.subjectId !== id);
+          S.tasks = S.tasks.filter(t => t.manual || t.subjectId !== id);
+          S.tasks.forEach(t => { if (t.subjectId === id) { t.subjectId = ""; t.subjectLabel = name; } });
+        } else {
+          const pre = kind === "tests" ? "t:" : "a:";
+          S.tasks = S.tasks.filter(t => t.key !== pre + id);
+        }
+        S[kind] = S[kind].filter(x => x.id !== id);
+      }
+
+      /* ================= Ruộng lúa ================= */
+      const stageOf = gp => { for (let k = 6; k > 1; k--) if (gp >= TH[k - 1]) return k; return 1; };
+      const gpOf = t => Math.min(8, Math.max(1, Math.round((t.min || 10) / 10)));
+      function syncGarden(silent) {
+        const g = S.garden;
+        if (g.day.d !== today()) g.day = { d: today(), gp: 0 };
+        const before = stageOf(g.gp);
+        let fresh = false;
+        S.tasks.forEach(t => {
+          if (!t.done || g.awarded[t.id]) return;
+          const p = Math.max(0, Math.min(gpOf(t), CAP - g.day.gp));
+          g.awarded[t.id] = 1; g.day.gp += p; g.gp += p; g.n = (g.n || 0) + 1; fresh = true;
+        });
+        if (!fresh) return;
+        save();
+        if (silent) return;
+        const after = stageOf(g.gp), T = todays();
+        if (after > before) celebrate("Lúa lên giai đoạn mới", STAGES[after - 1]);
+        else if (T.length > 1 && T.every(x => x.done) && S.allDay !== today()) { S.allDay = today(); save(); celebrate("Xong hết việc hôm nay", "Nghỉ ngơi một chút nhé"); }
+      }
+      /* ---- Lúa: lá, bông, ruộng ---- */
+      const blade = (x0, tx, ty, c) => `<path class="${c}" d="M${x0} 106Q${(x0 + (tx - x0) * .25).toFixed(1)} ${((106 + ty) / 2).toFixed(1)} ${tx} ${ty}Q${(x0 + (tx - x0) * .65 + 3).toFixed(1)} ${(106 - (106 - ty) * .5).toFixed(1)} ${x0 + 4} 106Z"/>`;
+      function panicle(p0, p1, p2, n, c, w) {
+        const B = t => [0, 1].map(i => (1 - t) * (1 - t) * p0[i] + 2 * (1 - t) * t * p1[i] + t * t * p2[i]);
+        let o = `<path class="f-stem" d="M${p0[0]} ${p0[1]}Q${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]}" fill="none" stroke-width="${w * .6}" stroke-linecap="round"/>`;
+        for (let i = 0; i < n; i++) {
+          const t = .42 + .58 * (i / (n - 1)), [x, y] = B(t);
+          const dx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]), dy = 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+          const ang = Math.atan2(dy, dx) * 180 / Math.PI - 90, side = i % 2 ? w : -w;
+          o += `<ellipse class="${c}" cx="${(x + side * .9).toFixed(1)}" cy="${y.toFixed(1)}" rx="${w * .75}" ry="${w * 1.45}" transform="rotate(${ang.toFixed(0)} ${(x + side * .9).toFixed(1)} ${y.toFixed(1)})"/>`;
+        }
+        return o;
+      }
+      const TIL = [[50, 30, 66], [53, 40, 52], [56, 48, 42], [59, 56, 34], [62, 68, 34], [65, 78, 42], [68, 88, 54], [71, 96, 68]];
+      function plantSVG(st, label) {
+        let o = `<ellipse class="f-shadow" cx="60" cy="133" rx="44" ry="5"/>`;
+        if (st === 2) o += blade(55, 50, 84, "f-l1") + blade(63, 72, 82, "f-l2");
+        if (st === 3) o += [[54, 50, 72], [58, 56, 62], [62, 66, 64], [66, 72, 74]].map(([a, b, c], i) => blade(a, b, c, i % 2 ? "f-l2" : "f-l1")).join("");
+        if (st >= 4) o += TIL.map(([a, b, c], i) => blade(a, b, st === 4 ? c : c - 4, st === 6 ? "f-l3" : i % 2 ? "f-l2" : "f-l1")).join("");
+        if (st === 5) o += panicle([60, 104], [60, 46], [66, 30], 6, "f-gr", 3) + panicle([55, 104], [48, 58], [44, 44], 5, "f-gr", 2.6);
+        if (st === 6) o += panicle([60, 104], [60, 22], [92, 52], 8, "f-gy", 3.2) + panicle([54, 104], [44, 28], [20, 58], 8, "f-gy", 3.2) + panicle([66, 104], [74, 46], [100, 70], 6, "f-gy", 2.8);
+        o += `<path class="f-soil" d="M14 108Q60 99 106 108V128Q60 136 14 128Z"/><path class="f-water" d="M20 113Q60 105 100 113" fill="none" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M26 121q8-3 16 0M70 123q9-3 18 0" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+        if (st === 1) o += `<ellipse class="f-gy" cx="60" cy="101" rx="9" ry="5.2" transform="rotate(-14 60 101)"/><path d="M53 100q7-3 14-1" stroke="#9a6b00" stroke-opacity=".6" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+        if (st === 2) o += `<ellipse class="f-gy" cx="60" cy="106" rx="8" ry="4" opacity=".95"/>`;
+        return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(label || "Cây lúa: " + STAGES[st - 1])}">${o}</svg>`;
+      }
+      const fruitSVG = () => `<svg class="plant" viewBox="0 0 40 40" role="img" aria-label="Một bông lúa đã thu hoạch">${panicle([9, 37], [8, 6], [33, 17], 8, "f-gy", 2.6)}</svg>`;
+
+      /* ================= Biểu tượng điều hướng ================= */
+      const IC = {
+        home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+        book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M8 7h7"/>',
+        list: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+        timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+        chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        gauge: '<path d="M4 18a8 8 0 1116 0M12 18l4-6"/>',
+        sprout: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+        shield: '<path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/>'
+      };
+      const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+      const ROUTES = [
+        ["dashboard", "Tổng quan", "Tổng quan", "home"], ["profile", "Hồ sơ học tập", "Hồ sơ", "book"],
+        ["tasks", "Việc ưu tiên hôm nay", "Hôm nay", "list"], ["pomodoro", "Pomodoro", "Pomodoro", "timer"],
+        ["analytics", "Phân tích học tập", "Phân tích", "chart"], ["procrastination", "Mức độ trì hoãn", "Trì hoãn", "gauge"],
+        ["garden", "Vườn của tôi", "Vườn", "sprout"]
+      ];
+
+      /* ================= Biểu mẫu ================= */
+      const FORMS = {
+        subjects: { title: "Môn học và điểm số", req: ["name"], fields: [["name", "Môn học", "text"], ["cur", "Điểm hiện tại (0-10)", "number"], ["goal", "Điểm mục tiêu (0-10)", "number"], ["weak", "Nội dung cần cải thiện", "text"]] },
+        tests: { title: "Lịch kiểm tra", req: ["subject", "date"], fields: [["subject", "Môn (gõ tên bất kỳ)", "subj"], ["date", "Ngày kiểm tra", "date"], ["topic", "Nội dung", "text"]] },
+        assignments: { title: "Bài tập và deadline", req: ["subject", "title"], fields: [["subject", "Môn (gõ tên bất kỳ)", "subj"], ["title", "Bài tập", "text"], ["deadline", "Deadline", "date"], ["est", "Thời gian dự kiến (phút)", "number"]] }
+      };
+      function formHTML(k) {
+        const d = FORMS[k], e = editing && editing.kind === k ? S[k].find(x => x.id === editing.id) : null;
+        const fields = d.fields.map(([name, label, type]) => {
+          const v = e && e[name] != null ? e[name] : "", req = d.req.includes(name) ? " *" : "";
+          let inp;
+          if (type === "subj") {
+            inp = `<input name="subject" type="text" list="subjlist" maxlength="40" autocomplete="off" placeholder="Ví dụ: Toán, Hóa, Địa, Tin học…" value="${esc(e ? sname(e.subjectId) : "")}">`;
+          } else if (type === "number") {
+            const r = RANGE[name] || [0, 999];
+            inp = `<input name="${name}" type="number" min="${r[0]}" max="${r[1]}" step="any" inputmode="decimal" value="${esc(v)}">`;
+          } else inp = `<input name="${name}" type="${type}" maxlength="80" value="${esc(v)}">`;
+          return `<label>${label}${req}${inp}</label>`;
+        }).join("");
+        return `<form class="frm" data-kind="${k}" novalidate>${fields}<div class="frm-act"><button class="btn" type="submit">${e ? "Lưu thay đổi" : "Thêm"}</button>${e ? `<button class="btn ghost" type="button" data-act="canceledit">Hủy</button>` : ""}</div></form>`;
+      }
+      function itemLine(k, x) {
+        if (k === "subjects") return `<div class="t">${esc(x.name)}</div><div class="meta"><span>Điểm ${x.cur != null ? x.cur : "?"} → ${x.goal != null ? x.goal : "?"}</span>${x.weak ? `<span>Cần cải thiện: ${esc(x.weak)}</span>` : ""}</div>`;
+        if (k === "tests") return `<div class="t">${esc(sname(x.subjectId))}</div><div class="meta"><span>${fmtDate(x.date)} (${when(x.date)})</span>${x.topic ? `<span>${esc(x.topic)}</span>` : ""}</div>`;
+        return `<div class="t">${esc(x.title)}</div><div class="meta"><span>${esc(sname(x.subjectId))}</span>${x.deadline ? `<span>Hạn ${fmtDate(x.deadline)} (${when(x.deadline)})</span>` : ""}${x.est ? `<span>${x.est} phút</span>` : ""}${x.done ? `<span>Đã xong</span>` : ""}</div>`;
+      }
+      function listHTML(k) {
+        if (!S[k].length) return `<div class="empty">${plantSVG(1, "Chưa có dữ liệu")}<p>Chưa có mục nào. Bạn không cần nhập hết ngay, thêm từng cái khi nhớ ra.</p></div>`;
+        return S[k].map(x => `<div class="row${k === "assignments" && x.done ? " done" : ""}"><div class="grow">${itemLine(k, x)}</div><div class="acts">
+    <button class="lnk" data-act="edit" data-k="${k}" data-id="${x.id}">Sửa</button>
+    ${k === "assignments" && !x.done ? `<button class="lnk" data-act="help" data-id="${x.id}">Mình bị kẹt</button>` : ""}
+    ${k === "subjects" ? `<button class="lnk" data-act="goal" data-id="${x.id}">Kế hoạch mục tiêu</button>` : ""}
+    ${k === "assignments" ? `<button class="lnk" data-act="fin" data-id="${x.id}">${x.done ? "Mở lại" : "Đã xong"}</button>` : ""}
+    <button class="lnk danger" data-act="rm" data-k="${k}" data-id="${x.id}">Xóa</button></div></div>`).join("");
+      }
+
+      /* ================= Việc hôm nay ================= */
+      function taskRow(t, full) {
+        const pc = t.priority === "Cao" ? "hi" : t.priority === "Thấp" ? "lo" : "mid";
+        const stuck = !t.done && t.key && t.key.startsWith("a:");
+        return `<div class="row${t.done ? " done" : ""}">
+    <button class="chk" data-act="done" data-id="${t.id}" aria-pressed="${t.done}" aria-label="${t.done ? "Bỏ đánh dấu xong" : "Đánh dấu xong"}: ${esc(t.title)}">${t.done ? "✓" : ""}</button>
+    <div class="grow"><div class="t">${esc(t.title)}</div>
+      <div class="meta"><span class="tag">${esc(tsub(t) || "Khác")}</span><span class="tag ${pc}">Ưu tiên ${esc(t.priority)}</span><span>${t.min} phút</span>${t.deadline ? `<span>Hạn ${fmtDate(t.deadline)}</span>` : ""}</div>
+      ${t.reason ? `<div class="meta">${esc(t.reason)}</div>` : ""}</div>
+    <div class="acts">
+      ${full ? `<button class="lnk" data-act="up" data-id="${t.id}" aria-label="Chuyển lên: ${esc(t.title)}">↑</button><button class="lnk" data-act="down" data-id="${t.id}" aria-label="Chuyển xuống: ${esc(t.title)}">↓</button>` : ""}
+      ${stuck && full ? `<button class="lnk" data-act="helpt" data-id="${t.id}">Bị kẹt</button>` : ""}
+      ${t.done ? "" : `<button class="lnk go" data-act="start" data-id="${t.id}">Học ngay</button>${full ? `<button class="lnk" data-act="post" data-id="${t.id}">Dời việc</button>` : ""}`}
+      ${full ? `<button class="lnk danger" data-act="del" data-id="${t.id}">Xóa</button>` : ""}
+    </div></div>`;
+      }
+      function moveTask(id, dir) {
+        const t = today(), ix = [];
+        S.tasks.forEach((x, i) => { if (x.date === t) ix.push(i); });
+        const p = ix.findIndex(i => S.tasks[i].id === id), q = p + dir;
+        if (p < 0 || q < 0 || q >= ix.length) return;
+        [S.tasks[ix[p]], S.tasks[ix[q]]] = [S.tasks[ix[q]], S.tasks[ix[p]]];
+      }
+      function planNote() {
+        const pend = todays().filter(t => !t.done);
+        if (!pend.length) return "";
+        const f = pend[0], hard = S.postLog.filter(d => lastDays(7).includes(d)).length >= 2;
+        return `<div class="note taped"><p><b>Gợi ý cho hôm nay:</b> bắt đầu với “${esc(f.title)}”. ${esc(f.reason || "")}${f.reason ? "." : ""}</p><p>${hard ? "Tuần này bạn đã dời vài việc, nên thử Easy Start: chỉ 10 phút đầu tiên thôi." : "Học một phiên Classic 25 phút rồi nghỉ 5 phút, sau đó tích xong và chuyển sang việc kế tiếp."}</p></div>`;
+      }
+
+      /* ================= Nhắc nhở ================= */
+      function remindCard() {
+        const r = S.remind;
+        return `<section class="sec"><h2>Nhắc tích hoàn thành</h2>
+    <p class="small mut">Sau mỗi phiên Pomodoro, Bloomi hỏi bạn đã xong việc chưa. Đến giờ đã đặt mà còn việc chưa tích, danh sách hiện lên để bạn tích nhanh. Nhắc nhở trong trang chỉ chạy khi trang đang mở.</p>
+    <label class="small"><input type="checkbox" id="rOn"${r.on ? " checked" : ""}>Bật nhắc nhở</label>
+    <label class="small" style="margin-top:8px">Giờ nhắc<input type="time" id="rTime" value="${esc(r.time)}"></label>
+    <div class="btns"><button class="btn ghost" data-act="rnotif">Bật thông báo trình duyệt</button><button class="btn ghost" data-act="ics">Tải lịch nhắc (.ics)</button></div></section>`;
+      }
+      let lastN = 0;
+      function checkReminder() {
+        const el = $("#rem"), r = S.remind, d = new Date();
+        const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`, pend = todays().filter(t => !t.done);
+        let h = "";
+        if (r.on && pend.length && hm >= r.time && !S.timer && Date.now() > (S.snooze || 0)) {
+          h = `<div class="note taped"><b>Còn ${pend.length} việc chưa tích xong</b>${pend.slice(0, 4).map(t => `<div class="row"><div class="grow">${esc(t.title)} <span class="mut small">${t.min} phút</span></div><button class="chk" data-act="qdone" data-id="${t.id}" aria-label="Đánh dấu xong: ${esc(t.title)}"></button></div>`).join("")}<div class="btns"><button class="btn ghost" data-act="snooze">Nhắc lại sau 30 phút</button></div></div>`;
+          if (Date.now() - lastN > 18e5) { lastN = Date.now(); notify("Nhắc nhở", `Còn ${pend.length} việc chưa tích xong`); }
+        }
+        if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+      }
+      function makeICS() {
+        const r = S.remind, stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+        const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bloomi//VI", "CALSCALE:GREGORIAN"];
+        let n = 0;
+        const d8 = s => s.replace(/-/g, "");
+        const e2 = s => String(s).replace(/\\/g, "\\\\").replace(/[,;]/g, "\\$&").replace(/\n/g, " ");
+        const nextDay = s => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + 1); return d8(ds(d)); };
+        const ev = (id, sum, lines, alarm) => {
+          L.push("BEGIN:VEVENT", `UID:${id}@bloomi`, `DTSTAMP:${stamp}`, `SUMMARY:${e2(sum)}`, ...lines, "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${e2(sum)}`, `TRIGGER:${alarm}`, "END:VALARM", "END:VEVENT");
+        };
+        ev("daily", "Bloomi: tích việc tự học hôm nay", [`DTSTART:${d8(today())}T${(r.time || "19:00").replace(":", "")}00`, "DURATION:PT15M", "RRULE:FREQ=DAILY"], "PT0S");
+        S.assignments.forEach(a => { if (a.done || !a.deadline || a.deadline < today()) return; n++; ev("a" + a.id, `Hạn nộp: ${a.title} (${sname(a.subjectId)})`, [`DTSTART;VALUE=DATE:${d8(a.deadline)}`, `DTEND;VALUE=DATE:${nextDay(a.deadline)}`], "-PT15H"); });
+        S.tests.forEach(t => { if (t.date < today()) return; n++; ev("t" + t.id, `Kiểm tra ${sname(t.subjectId)}${t.topic ? ": " + t.topic : ""}`, [`DTSTART;VALUE=DATE:${d8(t.date)}`, `DTEND;VALUE=DATE:${nextDay(t.date)}`], "-PT15H"); });
+        L.push("END:VCALENDAR");
+        try {
+          const url = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+          const a = document.createElement("a"); a.href = url; a.download = "bloomi-nhac-nho.ics";
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast(`Đã tải lịch nhắc: 1 nhắc hằng ngày và ${n} deadline hoặc bài kiểm tra`);
+        } catch (e) { toast("Không tải được file lịch. Thử lại bằng trình duyệt khác."); }
+      }
+
+      /* ================= Pomodoro ================= */
+      const left = t => t.paused ? t.left : Math.max(0, t.endAt - Date.now());
+      const fmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+      const elapsed = t => Math.round((t.planned * 60000 - left(t)) / 60000);
+      function startTimer(id) {
+        if (S.timer) { toast("Bạn đang có một phiên học"); return; }
+        const m = MODES[S.mode], n = Date.now();
+        S.timer = { taskId: id || "", mode: S.mode, phase: "focus", endAt: n + m.focus * 60000, paused: false, left: 0, planned: m.focus };
+        save();
+        if (location.hash === "#pomodoro") route(); else location.hash = "pomodoro";
+      }
+      function toBreak(t) {
+        const b = MODES[t.mode].brk;
+        S.timer = { taskId: t.taskId, mode: t.mode, phase: "break", endAt: Date.now() + b * 60000, paused: false, left: 0, planned: b };
+      }
+      function logSession(t, mins, ok) {
+        if (mins < 1) return;
+        S.sessions.push({ id: uid(), date: today(), taskId: t.taskId, mode: t.mode, planned: t.planned, actual: mins, completed: ok });
+        const k = S.tasks.find(x => x.id === t.taskId); if (k) k.actual = (k.actual || 0) + mins;
+      }
+      function phaseEnd() {
+        const t = S.timer; if (!t) return;
+        if (t.phase === "focus") { logSession(t, t.planned, true); toBreak(t); save(); notify("Hết giờ học", "Bạn đã xong việc này chưa?"); checkin(t.taskId); }
+        else { S.timer = null; save(); notify("Hết giờ nghỉ", "Sẵn sàng cho phiên tiếp theo?"); }
+        if (location.hash === "#pomodoro") route();
+      }
+      function pomoHTML() {
+        const t = S.timer;
+        let body;
+        if (t) {
+          const task = S.tasks.find(x => x.id === t.taskId), l = left(t);
+          body = `<section class="sec clockbox"><p class="mut">${t.phase === "focus" ? `Đang tập trung, chế độ ${MODES[t.mode].name}` : "Giờ nghỉ, đứng dậy và uống nước nhé"}</p>
+      <div class="clock" id="clock" role="timer">${fmt(l)}</div>
+      <div class="pbar" aria-hidden="true"><i id="pfill" style="width:${Math.min(100, 100 - l / (t.planned * 60000) * 100)}%"></i></div>
+      <p>${task ? esc(task.title) : "Phiên học tự do"}</p>
+      <div class="btns">${t.paused ? `<button class="btn" data-act="presume">Tiếp tục</button>` : `<button class="btn ghost" data-act="ppause">Tạm dừng</button>`}${t.phase === "focus" ? `<button class="btn ghost" data-act="pbreak">Nghỉ sớm</button>` : ""}<button class="btn ghost" data-act="pend">Kết thúc phiên</button></div></section>`;
+        } else {
+          const pend = todays().filter(x => !x.done), sug = S.postLog.filter(d => lastDays(7).includes(d)).length >= 2 ? "easy" : "classic";
+          body = `<section class="sec"><h2>Chọn chế độ</h2><div class="modes">${Object.keys(MODES).map(k => `<button class="mode${S.mode === k ? " sel" : ""}" data-act="mode" data-m="${k}" aria-pressed="${S.mode === k}"><b>${MODES[k].name}</b><span>${MODES[k].focus} phút học, ${MODES[k].brk} phút nghỉ</span></button>`).join("")}</div>
+      <p class="small mut">${sug === "easy" ? "Gợi ý Easy Start vì tuần này bạn đã dời vài việc. Bắt đầu nhẹ thôi." : "Classic hợp với hầu hết buổi học."}</p>
+      <label style="max-width:420px">Việc cần làm<select id="ptask"><option value="">Phiên học tự do</option>${pend.map(x => `<option value="${x.id}"${S.ptask === x.id ? " selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
+      <div class="btns"><button class="btn" data-act="pstart">Bắt đầu phiên học</button></div></section>`;
+        }
+        const ses = S.sessions.filter(x => x.date === today());
+        return `<div class="page"><header class="hero"><h1>Smart Pomodoro</h1><p class="lead mut">Học từng đợt ngắn, nghỉ đúng lúc. Chưa xong cũng không sao, bạn chỉ cần bắt đầu.</p></header>${body}
+    <section class="sec"><dl class="facts"><div><dt>Phiên học hôm nay</dt><dd>${ses.length}</dd></div><div><dt>Thời gian học thực tế</dt><dd>${sum(ses, x => x.actual)} phút</dd></div></dl></section></div>`;
+      }
+      function checkin(id) {
+        const t = S.tasks.find(x => x.id === id); if (!t || t.done) return;
+        dlg(`<h2>${esc(t.title)}</h2><p class="q">Bạn đã xong việc này chưa?</p><div class="btns"><button class="btn" data-act="mdone" data-id="${id}">Đã xong</button><button class="btn ghost" data-act="mmore" data-id="${id}">Học thêm một phiên</button><button class="btn ghost" data-act="mlater">Chưa xong, để sau</button></div><p class="small mut" style="margin-top:12px">Chưa xong cũng không sao. Mỗi phút học đều có giá trị.</p>`);
+      }
+
+      /* ================= Hộp thoại ================= */
+      let pendFn = null, helpCtx = null, lastHelp = null;
+      function dlg(html, wide) {
+        $("#modal").innerHTML = `<div class="ov"><div class="dlg${wide ? " wide" : ""}" role="dialog" aria-modal="true">${html}</div></div>`;
+        const f = $("#modal").querySelector("input,button"); if (f) f.focus();
+      }
+      function closeM() { $("#modal").innerHTML = ""; }
+      function ask(msg, fn) { pendFn = fn; dlg(`<p class="q">${esc(msg)}</p><div class="btns"><button class="btn" data-act="yes">Đồng ý</button><button class="btn ghost" data-act="no">Hủy</button></div>`); }
+
+      /* Gợi ý cách làm theo quy tắc, không giải bài hộ */
+      function helpSteps(kind, id, note) {
+        const x = S[kind].find(i => i.id === id); if (!x) return null;
+        const isA = kind === "assignments", ttl = isA ? x.title : x.name, sid = isA ? x.subjectId : x.id;
+        let steps;
+        if (isA) {
+          const est = x.est || 30;
+          steps = [{ t: "Đọc kỹ đề và gạch dưới yêu cầu chính", m: 5 },
+          { t: "Tìm ví dụ tương tự trong sách, vở hoặc bài giảng", m: Math.max(10, Math.round(est * .3)) },
+          { t: "Thử làm phần dễ nhất trước, viết nháp", m: Math.max(10, Math.round(est * .4)) },
+          { t: "Ghi chỗ còn vướng thành câu hỏi cụ thể để hỏi thầy cô hoặc bạn", m: 5 }];
+          if (note) steps.unshift({ t: `Viết rõ chỗ đang vướng: “${note}”`, m: 5 });
+        } else {
+          const nextTest = S.tests.filter(q => q.subjectId === id && daysTo(q.date) >= 0).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+          steps = [{ t: `Xem lại nội dung cần cải thiện: ${x.weak || "các bài gần đây của " + x.name}`, m: 25 },
+          { t: "Làm 5 câu hỏi ngắn về nội dung đó, tự chấm và ghi lỗi sai", m: 20 },
+          { t: "Chép các lỗi hay gặp vào sổ lỗi để xem lại", m: 10 },
+          { t: `${nextTest ? "Ôn lại trước bài kiểm tra " + when(nextTest.date) : "Cuối tuần làm một bài tự kiểm tra nhỏ"} và so với mục tiêu ${x.goal != null ? x.goal : "đã đặt"}`, m: 30 }];
+        }
+        return { steps, subjectId: sid, title: ttl, isA };
+      }
+      function showHelp(h) {
+        lastHelp = h;
+        dlg(`<h2>${h.isA ? "Cách bắt đầu" : "Kế hoạch mục tiêu"}: ${esc(h.title)}</h2><p class="small mut">Đây là cách làm, không phải đáp án.</p>${h.steps.map((s, j) => `<div class="row"><div class="grow">${j + 1}. ${esc(s.t)}</div><span class="mut small">${s.m} phút</span></div>`).join("")}<div class="btns"><button class="btn" data-act="hadd">Thêm vào việc hôm nay</button><button class="btn ghost" data-act="mlater">Đóng</button></div><p class="small mut" style="margin-top:12px">Nếu vẫn kẹt, hãy hỏi thầy cô hoặc bạn học bằng câu hỏi cụ thể.</p>`);
+      }
+      function openHelp(id) {
+        const a = S.assignments.find(x => x.id === id); if (!a) return;
+        helpCtx = id;
+        dlg(`<h2>Mình bị kẹt: ${esc(a.title)}</h2><p class="small mut">Mô tả ngắn bạn đang vướng ở đâu (có thể bỏ trống). Bloomi chỉ gợi ý cách làm, không giải bài hộ.</p><label>Bạn đang vướng ở đâu?<input id="hq" maxlength="120" placeholder="Ví dụ: không biết bắt đầu từ đâu"></label><div class="btns"><button class="btn" data-act="hgo">Gợi ý cách làm</button><button class="btn ghost" data-act="mlater">Đóng</button></div>`);
+      }
+
+      /* ================= Phân tích ================= */
+      function weekStats() {
+        const days = lastDays(7);
+        const mins = days.map(d => sum(S.sessions.filter(x => x.date === d), x => x.actual));
+        const wt = S.tasks.filter(x => days.includes(x.date)), wd = wt.filter(x => x.done);
+        return {
+          days, mins, wt, wd, pct: wt.length ? Math.round(wd.length / wt.length * 100) : 0, np: S.sessions.filter(x => days.includes(x.date)).length,
+          pl: sum(wd, x => x.min), ac: sum(wd, x => x.actual || 0), post: S.postLog.filter(d => days.includes(d)).length
+        };
+      }
+      function anaHTML() {
+        const w = weekStats(), mx = Math.max(30, ...w.mins), tips = [];
+        if (!w.wt.length && !w.np) tips.push("Chưa đủ dữ liệu. Hãy tạo việc cho hôm nay và học vài phiên Pomodoro để thấy tiến độ.");
+        else {
+          if (w.wt.length && w.pct < 50) tips.push("Tỷ lệ hoàn thành tuần này còn thấp. Thử Easy Start để dễ bắt đầu, bạn không cần làm hết trong một lần.");
+          else if (w.wt.length) tips.push(`Bạn đã hoàn thành ${w.pct}% việc tuần này. Hãy giữ nhịp như vậy.`);
+          if (w.ac && w.pl && w.ac > w.pl * 1.3) tips.push("Thời gian học thực tế lâu hơn dự kiến. Lần sau hãy ước lượng thêm thời gian cho loại việc này.");
+          if (w.post >= 3) tips.push(`Bạn đã dời việc ${w.post} lần trong tuần. Thử chọn ít việc hơn mỗi buổi để dễ hoàn thành.`);
+        }
+        const f = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+        return `<div class="page"><header class="hero"><h1>Phân tích học tập</h1><p class="lead mut">Số liệu 7 ngày gần nhất, tính từ các phiên học và việc bạn đã tích.</p></header>
+    <section class="sec"><dl class="facts">${f("Học hôm nay", w.mins[6] + " phút")}${f("Học trong tuần", sum(w.mins, x => x) + " phút")}${f("Việc đã xong", `${w.wd.length}/${w.wt.length}`)}${f("Tỷ lệ hoàn thành", w.pct + "%")}${f("Phiên Pomodoro", w.np)}${f("Thực tế / dự kiến", `${w.ac} / ${w.pl} phút`)}${f("Số lần dời việc", w.post)}</dl></section>
+    <section class="sec"><h2>Thời gian học 7 ngày (phút)</h2><div class="chart" role="img" aria-label="Biểu đồ thời gian học 7 ngày: ${w.mins.join(", ")} phút">${w.mins.map(m => `<div><span>${m}</span><i style="height:${Math.round(m / mx * 140)}px"></i></div>`).join("")}</div>
+      <div class="daylbl">${w.days.map(d => `<span>${["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(d + "T00:00:00").getDay()]}</span>`).join("")}</div></section>
+    <section class="sec"><h2>Nhận xét từ số liệu</h2>${tips.map(x => `<div class="note"><p>${esc(x)}</p></div>`).join("")}</section></div>`;
+      }
+
+      /* ================= Mức độ trì hoãn ================= */
+      function procData() {
+        const days = lastDays(7);
+        const posts = S.postLog.filter(d => days.includes(d)).length;
+        const overdue = S.assignments.filter(a => !a.done && a.deadline && daysTo(a.deadline) < 0);
+        const past = S.tasks.filter(t => days.includes(t.date) && t.date < today()), missed = past.filter(t => !t.done).length;
+        const parts = [
+          { l: "Việc đã dời trong 7 ngày", v: Math.min(40, posts * 8), mx: 40, d: `${posts} lần dời` },
+          { l: "Bài tập quá hạn", v: Math.min(30, overdue.length * 15), mx: 30, d: `${overdue.length} bài` },
+          { l: "Việc ngày trước chưa xong", v: past.length >= 3 ? Math.round(missed / past.length * 30) : 0, mx: 30, d: past.length >= 3 ? `${missed}/${past.length} việc` : "chưa đủ dữ liệu" }
+        ];
+        return { score: Math.min(100, sum(parts, p => p.v)), parts, overdue, has: posts || overdue.length || past.length, posts };
+      }
+      function procHTML() {
+        const p = procData();
+        const lvl = p.score < 25 ? ["Thấp", "Bạn đang giữ nhịp tốt. Cứ tiếp tục chọn ít việc và hoàn thành từng việc một."]
+          : p.score < 55 ? ["Vừa", "Có vài việc bị đẩy lại. Thử chia việc lớn thành bước 10 phút và bắt đầu bằng Easy Start."]
+            : ["Cao", "Việc đang dồn lại. Chọn một việc nhỏ nhất ngay bây giờ và làm trong 10 phút, đừng cố làm hết."];
+        const body = p.has ? `<section class="sec"><div class="score">${p.score}/100</div><p class="lead">Mức độ trì hoãn: <b>${lvl[0]}</b></p>
+      <div class="ruler" role="img" aria-label="Thước đo trì hoãn, ${p.score} trên 100"><span class="mark" style="--p:${p.score}%"></span></div><div class="rlab"><span>0 Thoải mái</span><span>100 Dồn việc</span></div>
+      <div class="note taped"><p>${lvl[1]}</p></div></section>
+    <section class="sec"><h2>Điểm này đến từ đâu</h2>${p.parts.map(x => `<div class="row"><div class="grow"><div class="t">${x.l}</div><div class="meta"><span>${x.d}</span></div></div><b>${x.v}/${x.mx}</b></div>`).join("")}</section>
+    ${p.overdue.length ? `<section class="sec"><h2>Bài tập quá hạn</h2>${p.overdue.map(a => `<div class="row"><div class="grow"><div class="t">${esc(a.title)}</div><div class="meta"><span>${esc(sname(a.subjectId))}</span><span>Hạn ${fmtDate(a.deadline)} (${when(a.deadline)})</span></div></div><button class="lnk" data-act="help" data-id="${a.id}">Mình bị kẹt</button></div>`).join("")}</section>` : ""}`
+          : `<section class="sec"><div class="empty">${plantSVG(1, "Chưa có dữ liệu")}<p>Chưa đủ dữ liệu để đo. Khi bạn dời việc, để quá hạn hoặc bỏ lỡ việc, Bloomi sẽ tính mức độ trì hoãn ở đây.</p></div></section>`;
+        return `<div class="page"><header class="hero"><h1>Mức độ trì hoãn</h1><p class="lead mut">Tính từ việc bạn dời, bài quá hạn và việc ngày trước chưa xong. Đây là con số để tự điều chỉnh, không phải điểm đánh giá.</p></header>${body}</div>`;
+      }
+
+      /* ================= Vườn của tôi ================= */
+      function gardenHTML() {
+        const g = S.garden, st = stageOf(g.gp), lo = TH[st - 1], nx = st < 6 ? TH[st] : TH[5];
+        const pct = st >= 6 ? 100 : Math.round((g.gp - lo) / (nx - lo) * 100), total = g.gp + g.harvests.length * TH[5];
+        const coll = g.harvests.slice(-12).map(h => `<div>${fruitSVG()}${esc(h.date.slice(8))}/${esc(h.date.slice(5, 7))}</div>`).join("");
+        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi việc bạn xác nhận xong giúp cây lúa lớn thêm. Lúa không bao giờ héo khi bạn nghỉ.</p></header>
+    <section class="sec gardenhero"><div>${plantSVG(st)}</div><div><h2>${STAGES[st - 1]}</h2>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ lên giai đoạn tiếp"><i style="width:${pct}%"></i></div>
+      <p>${st < 6 ? `${g.gp - lo}/${nx - lo} điểm để lên “${STAGES[st]}”. Hoàn thành thêm việc để lúa lớn lên.` : "Lúa đã chín vàng, sẵn sàng thu hoạch."}</p>
+      ${st === 6 ? `<div class="btns"><button class="btn" data-act="harvest">Thu hoạch lúa và gieo vụ mới</button></div>` : ""}
+      <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Việc đã hoàn thành</dt><dd>${g.n || 0}</dd></div><div><dt>Bông lúa đã thu hoạch</dt><dd>${g.harvests.length}</dd></div></dl></div></section>
+    <section class="sec"><h2>Hành trình của cây lúa</h2><ol class="journey">${STAGES.map((n, k) => `<li class="${k + 1 === st ? "cur" : k + 1 > st ? "off" : ""}">${plantSVG(k + 1)}${k + 1}. ${n}</li>`).join("")}</ol>
+      <p class="small mut">Mỗi việc cộng khoảng 1 GP cho 10 phút học, tối đa ${CAP} GP mỗi ngày.</p></section>
+    ${coll ? `<section class="sec"><h2>Bộ sưu tập bông lúa</h2><div class="coll">${coll}</div></section>` : ""}</div>`;
+      }
+
+      /* ================= Các trang ================= */
+      const head = (title, lead) => `<header class="hero"><h1>${title}</h1>${lead ? `<p class="lead mut">${lead}</p>` : ""}</header>`;
+      const PAGES = {
+        dashboard() {
+          const T = todays(), done = T.filter(t => t.done).length, plan = sum(T, t => t.min), pct = T.length ? Math.round(done / T.length * 100) : 0;
+          const pend = T.filter(t => !t.done).slice(0, 3), g = S.garden, st = stageOf(g.gp), total = g.gp + g.harvests.length * TH[5];
+          const ups = [...S.assignments.filter(a => !a.done && a.deadline).map(a => ({ d: a.deadline, s: `Bài tập: ${a.title} (${sname(a.subjectId)})` })),
+          ...S.tests.filter(x => daysTo(x.date) >= 0).map(x => ({ d: x.date, s: `Kiểm tra ${sname(x.subjectId)}${x.topic ? ": " + x.topic : ""}` }))].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+          const now = new Date(), has = S.subjects.length || S.assignments.length || S.tests.length || S.tasks.length;
+          return `<div class="page"><header class="hero"><p class="date">${DOW[now.getDay()]}, ${fmtDate(today())}</p><h1>Chào ${esc(S.profile.nick || "bạn")}${S.demo ? `<span class="stamp">Dữ liệu mẫu</span>` : ""}</h1>
+      <p class="lead">Mỗi ngày một vài việc nhỏ là đủ.</p>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
+      <div class="cols"><div>
+        <section class="sec"><dl class="facts"><div><dt>Thời gian tự học hôm nay</dt><dd>${S.profile.minutes || 0} phút</dd></div><div><dt>Đã lên kế hoạch</dt><dd>${plan} phút</dd></div><div><dt>Việc đã xong</dt><dd>${done}/${T.length}</dd></div></dl>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ trong ngày"><i style="width:${pct}%"></i></div></section>
+        <section class="sec"><h2>Việc ưu tiên</h2>${pend.length ? pend.map(t => taskRow(t, false)).join("") : `<div class="empty">${plantSVG(T.length ? 5 : 1, "Chưa có việc")}<p>${T.length ? "Bạn đã xong các việc được chọn. Nghỉ một chút nhé!" : "Nhập bài tập và lịch kiểm tra ở Hồ sơ học tập, Bloomi sẽ chọn việc ưu tiên cho hôm nay."}</p></div>`}${planNote()}</section>
+        <section class="sec"><h2>Deadline sắp tới</h2>${ups.length ? ups.slice(0, 5).map(x => `<div class="row"><div class="grow">${esc(x.s)}</div><span class="mut small">${fmtDate(x.d)} (${when(x.d)})</span></div>`).join("") : `<p class="mut">Chưa có deadline nào.</p>`}</section>
+      </div><aside class="side"><section class="sec"><div class="sticker">${plantSVG(st)}<h3>${STAGES[st - 1]}</h3><p class="small" style="margin:4px auto 8px">${total} GP</p><a class="lnk" href="#garden">Xem vườn</a></div></section>${remindCard()}</aside></div></div>`;
+        },
+        profile() {
+          const sub = user ? "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu đang được lưu và đồng bộ qua tài khoản Firebase của bạn."
+            : "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu hiện lưu trên thiết bị này — đăng nhập để đồng bộ nhiều thiết bị.";
+          return `<div class="page">${head("Hồ sơ học tập", sub)}
+      ${accountHTML()}<section class="sec"><h2>Thông tin chung</h2><form class="frm" data-kind="me" novalidate><label>Biệt danh<input name="nick" maxlength="30" value="${esc(S.profile.nick)}"></label><label>Thời gian tự học mỗi ngày (phút)<input name="minutes" type="number" min="10" max="600" inputmode="numeric" value="${esc(S.profile.minutes)}"></label><div class="frm-act"><button class="btn" type="submit">Lưu</button></div></form></section>
+      <datalist id="subjlist">${S.subjects.map(x => `<option value="${esc(x.name)}"></option>`).join("")}</datalist>
+      ${["subjects", "tests", "assignments"].map(k => `<section class="sec"><h2>${FORMS[k].title}</h2>${k === "subjects" ? `<p class="small mut">Thêm bao nhiêu môn tùy ý, môn nào cũng được. Môn bạn gõ ở phần bài tập hoặc lịch kiểm tra cũng tự được thêm vào đây.</p>` : ""}${formHTML(k)}<div style="margin-top:12px">${listHTML(k)}</div></section>`).join("")}</div>`;
+        },
+        tasks() {
+          const T = todays();
+          return `<div class="page">${head("Việc ưu tiên hôm nay", "Bloomi chọn danh sách này từ bài tập và lịch kiểm tra bạn đã nhập. Bạn có thể đổi thứ tự, dời hoặc xóa.")}
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
+      <section class="sec">${T.length ? T.map(t => taskRow(t, true)).join("") : `<div class="empty">${plantSVG(1, "Chưa có việc")}<p>Chưa có việc nào cho hôm nay. Nhập bài tập ở Hồ sơ học tập hoặc bấm “Chọn việc cho hôm nay”.</p></div>`}</section>
+      <section class="sec"><h2>Thêm việc riêng</h2><form class="frm" data-kind="mine" novalidate><label>Tên việc *<input name="title" maxlength="80"></label><label>Môn<input name="subject" maxlength="30"></label><label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label><div class="frm-act"><button class="btn" type="submit">Thêm việc</button></div></form></section></div>`;
+        },
+        pomodoro: pomoHTML, analytics: anaHTML, procrastination: procHTML, garden: gardenHTML, admin: () => adminHTML()
+      };
+
+      /* ================= Điều hướng và vẽ trang ================= */
+      function navRoutes() {
+        return (user && isAdminUser())
+          ? [...ROUTES, ["admin", "Quản trị viên", "Admin", "shield"]]
+          : ROUTES;
+      }
+      function renderNav() {
+        const label = user ? (S.profile.nick || user.displayName || user.email || "Tài khoản") : "";
+        $("#nav").innerHTML = `<div class="brand">${plantSVG(3, "Bloomi").replace('class="plant"', 'class="ic" style="width:34px;height:40px"')}<div><b>Bloomi</b><small>Học theo nhịp của bạn</small></div></div>` +
+          navRoutes().map(([id, full, short, ic]) => `<a href="#${id}" data-p="${id}">${icon(ic)}<span class="full">${full}</span><span class="short">${short}</span></a>`).join("") +
+          `<div class="navfoot">${user ? `<div class="acct"><b>${esc(label)}</b>${user.email && label !== user.email ? `<br>${esc(user.email)}` : ""}<br><span class="syncst">${esc(syncState)}</span></div><button class="themebtn" data-act="logout">Đăng xuất</button>` : (CLOUD ? `<div class="acct">Chế độ lưu trên máy</div><button class="themebtn" data-act="open-auth">Đăng nhập / Đăng ký</button>` : "")}<button class="themebtn" data-act="theme">Đổi sáng / tối</button></div>`;
+      }
+      function route() {
+        let p = location.hash.slice(1); if (!PAGES[p]) p = "dashboard";
+        if (p !== current) editing = null;
+        current = p;
+        if (p !== "admin") { syncGarden(); autoSuggest(p); } else ensureAdminLoaded();
+        $("#main").innerHTML = PAGES[p]();
+        document.querySelectorAll("#nav a").forEach(a => { const on = a.dataset.p === p; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+        checkReminder();
+      }
+      function demo() {
+        const mk = (name, cur, goal, weak) => ({ id: uid(), name, cur, goal, weak });
+        const toan = mk("Toán", 6.5, 8.5, "Hàm số"), anh = mk("Tiếng Anh", 7, 8.5, "Từ vựng Unit 4-5"), van = mk("Ngữ văn", 7.5, 8, ""), ly = mk("Vật lí", 7, 8, "");
+        const keep = { garden: S.garden, sessions: S.sessions, remind: S.remind, mode: S.mode };
+        S = Object.assign(blank(), keep, {
+          profile: { nick: S.profile.nick || "Minh", minutes: S.profile.minutes || 90 }, subjects: [toan, anh, van, ly], demo: true,
+          tests: [{ id: uid(), subjectId: anh.id, date: addDays(3), topic: "Unit 4-5" }, { id: uid(), subjectId: van.id, date: addDays(12), topic: "Văn nghị luận" }],
+          assignments: [{ id: uid(), subjectId: toan.id, title: "Bài tập hàm số", deadline: addDays(1), est: 25, done: false }, { id: uid(), subjectId: ly.id, title: "Báo cáo thí nghiệm", deadline: addDays(6), est: 40, done: false }]
+        });
+        save();
+      }
+      function numField(v, n) {
+        if (v[n] === "" || v[n] == null) return null;
+        const x = parseFloat(v[n]), r = RANGE[n];
+        if (isNaN(x) || (r && (x < r[0] || x > r[1]))) { toast(`Giá trị không hợp lệ${r ? `: nhập từ ${r[0]} đến ${r[1]}` : ""}`); return false; }
+        return x;
+      }
+
+      /* ================= Sự kiện ================= */
+      document.addEventListener("click", e => {
+        const b = e.target.closest("[data-act]"); if (!b) return;
+        const a = b.dataset.act, id = b.dataset.id, k = b.dataset.k, t = S.timer;
+        switch (a) {
+          case "yes": { closeM(); const f = pendFn; pendFn = null; if (f) f(); return; }
+          case "no": closeM(); pendFn = null; return;
+          case "theme": {
+            const el = document.documentElement, dark = el.getAttribute("data-theme") === "dark" || (!el.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+            const nx = dark ? "light" : "dark"; el.setAttribute("data-theme", nx);
+            try { localStorage.setItem("gieo:theme", nx); } catch (x) { }
+            return;
+          }
+          case "gen": {
+            const r = generate();
+            toast(r.n ? `Đã chọn ${r.n} việc cho hôm nay` : r.why === "empty" ? "Hãy nhập dữ liệu ở Hồ sơ học tập trước" : r.why === "full" ? "Thời gian tự học hôm nay đã được lên kế hoạch hết" : "Chưa có việc mới cần ưu tiên hôm nay");
+            break;
+          }
+          case "demo":
+            if (S.subjects.length) { ask("Dữ liệu mẫu sẽ thay thế môn học, bài tập và lịch kiểm tra hiện có. Tiếp tục?", () => { demo(); toast("Đã nạp dữ liệu mẫu"); route(); }); return; }
+            demo(); toast("Đã nạp dữ liệu mẫu"); break;
+          case "reset":
+            ask(user ? "Xóa toàn bộ dữ liệu học tập (cả trên máy và trên tài khoản Firebase)? Việc này không thể hoàn tác." : "Xóa toàn bộ dữ liệu trên thiết bị này? Việc này không thể hoàn tác.", () => { S = blank(); save(); toast("Đã xóa dữ liệu"); route(); }); return;
+          case "done": { const x = S.tasks.find(i => i.id === id); if (x) { setTaskDone(id, !x.done); save(); } break; }
+          case "del": { const i = S.tasks.findIndex(x => x.id === id); if (i >= 0) { S.tasks.splice(i, 1); save(); toast("Đã xóa việc"); } break; }
+          case "post": {
+            const i = S.tasks.findIndex(x => x.id === id);
+            if (i >= 0) {
+              const x = S.tasks[i];
+              if (x.key) (S.skip[today()] = S.skip[today()] || []).push(x.key);
+              S.postLog.push(today()); S.tasks.splice(i, 1); save();
+              toast("Đã dời việc sang hôm sau");
+            }
+            break;
+          }
+          case "up": case "down": moveTask(id, a === "up" ? -1 : 1); save(); break;
+          case "clrdone": ask("Xóa các việc đã xong hôm nay?", () => { S.tasks = S.tasks.filter(x => !(x.date === today() && x.done)); save(); toast("Đã xóa"); route(); }); return;
+          case "clrall": ask("Xóa tất cả việc hôm nay?", () => { S.tasks = S.tasks.filter(x => x.date !== today()); save(); toast("Đã xóa"); route(); }); return;
+          case "edit":
+            editing = { kind: k, id }; route();
+            { const f = document.querySelector(`form[data-kind="${k}"]`); if (f) { f.scrollIntoView({ block: "center" }); const i = f.querySelector("input,select"); if (i) i.focus(); } }
+            return;
+          case "canceledit": editing = null; break;
+          case "rm":
+            ask(k === "subjects" ? "Xóa môn này cùng bài tập và lịch kiểm tra của môn?" : "Xóa mục này?", () => { removeItem(k, id); if (editing && editing.id === id) editing = null; save(); toast("Đã xóa"); route(); }); return;
+          case "fin": { const x = S.assignments.find(i => i.id === id); if (x) { setAssignDone(id, !x.done); save(); } break; }
+          case "start": startTimer(id); return;
+          case "mode": S.mode = b.dataset.m; save(); break;
+          case "pstart": startTimer(S.ptask || ""); return;
+          case "ppause": if (t) { t.left = Math.max(0, t.endAt - Date.now()); t.paused = true; save(); } break;
+          case "presume": if (t) { t.endAt = Date.now() + t.left; t.paused = false; save(); } break;
+          case "pbreak": if (t) { const tid = t.taskId; logSession(t, elapsed(t), false); toBreak(t); save(); route(); checkin(tid); } return;
+          case "pend":
+            if (t) {
+              if (t.phase === "focus") { const m = elapsed(t); logSession(t, m, false); S.timer = null; save(); route(); if (m >= 1) checkin(t.taskId); else toast("Không sao, lần sau thử lại nhé"); }
+              else { S.timer = null; save(); route(); }
+            }
+            return;
+          case "qdone": setTaskDone(id, true); save(); toast("Đã đánh dấu xong"); break;
+          case "snooze": S.snooze = Date.now() + 18e5; save(); break;
+          case "mdone": setTaskDone(id, true); save(); closeM(); toast("Tuyệt vời, đã đánh dấu xong"); break;
+          case "mmore": closeM(); if (S.timer && S.timer.phase === "break") S.timer = null; startTimer(id); return;
+          case "mlater": closeM(); return;
+          case "ics": makeICS(); return;
+          case "rnotif":
+            try {
+              const done = p => toast(p === "granted" ? "Đã bật thông báo" : "Thông báo đang bị chặn. Nhắc nhở trong trang vẫn chạy khi bạn mở web");
+              const r = Notification.requestPermission(done); if (r && r.then) r.then(done);
+            }
+            catch (x) { toast("Trình duyệt này không hỗ trợ thông báo"); }
+            return;
+          case "harvest": {
+            const g = S.garden;
+            if (stageOf(g.gp) === 6) { g.harvests.push({ id: uid(), date: today(), cycle: g.cycle }); g.gp -= TH[5]; g.cycle++; save(); celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một bông lúa"); }
+            break;
+          }
+          case "help": openHelp(id); return;
+          case "helpt": { const x = S.tasks.find(i => i.id === id); if (x && x.key) openHelp(x.key.slice(2)); return; }
+          case "goal": { const h = helpSteps("subjects", id, ""); if (h) showHelp(h); return; }
+          case "hgo": { const h = helpSteps("assignments", helpCtx, ($("#hq") || {}).value.trim()); if (h) showHelp(h); return; }
+          case "hadd":
+            if (lastHelp) {
+              lastHelp.steps.forEach(s => S.tasks.push({ id: uid(), date: today(), title: s.t, subjectId: lastHelp.subjectId, min: s.m, deadline: "", key: "", done: false, manual: true, priority: "Trung bình", reason: `Bước gợi ý cho: ${lastHelp.title}` }));
+              save(); closeM(); toast(`Đã thêm ${lastHelp.steps.length} bước vào việc hôm nay`);
+            }
+            break;
+          default: return;
+        }
+        route();
+      });
+
+      document.addEventListener("submit", e => {
+        e.preventDefault();
+        const f = e.target, k = f.dataset.kind; if (!k) return;
+        const v = {}; new FormData(f).forEach((val, key) => { v[key] = String(val).trim(); });
+        if (k === "me") {
+          const m = numField(v, "minutes"); if (m === false || m === null) { if (m === null) toast("Nhập thời gian tự học mỗi ngày"); return; }
+          S.profile = { nick: v.nick, minutes: m }; save();
+          if (user && v.nick && user.updateProfile && user.displayName !== v.nick) { try { user.updateProfile({ displayName: v.nick }); } catch (x) { } }
+          renderNav(); toast("Đã lưu"); route(); return;
+        }
+        if (k === "mine") {
+          const mn = numField(v, "min");
+          if (!v.title || mn === false || mn === null) { if (mn !== false) toast("Cần có tên việc và số phút từ 5 đến 240"); return; }
+          S.tasks.push({ id: uid(), date: today(), title: v.title, subjectId: "", subjectLabel: v.subject, min: mn, deadline: "", key: "", done: false, manual: true, priority: "Trung bình", reason: "Việc do bạn tự thêm" });
+          save(); toast("Đã thêm việc"); route(); return;
+        }
+        const d = FORMS[k];
+        if (d.req.some(r => !v[r])) { toast("Điền các mục có dấu *"); return; }
+        const item = {};
+        let subjName = "", newSubj = "";
+        for (const [name, , type] of d.fields) {
+          if (type === "number") { const r = numField(v, name); if (r === false) return; item[name] = r; }
+          else if (type === "subj") subjName = cleanName(v[name]);
+          else item[name] = v[name] || "";
+        }
+        if (k === "subjects") {
+          item.name = cleanName(item.name);
+          if (S.subjects.some(x => sameName(x.name, item.name) && !(editing && editing.kind === k && x.id === editing.id))) { toast("Môn này đã có. Bấm Sửa ở môn đó để cập nhật điểm."); return; }
+        } else {
+          const before = S.subjects.length;
+          item.subjectId = ensureSubject(subjName);
+          if (S.subjects.length > before) newSubj = subjName;
+        }
+        if (editing && editing.kind === k) {
+          const i = S[k].findIndex(x => x.id === editing.id);
+          if (i >= 0) {
+            item.id = editing.id; if (k === "assignments") item.done = S[k][i].done;
+            S[k][i] = item;
+            if (k === "assignments") S.tasks.forEach(t => { if (t.key === "a:" + item.id && !t.done) { t.title = item.title; t.subjectId = item.subjectId; t.min = item.est || 30; t.deadline = item.deadline; } });
+          }
+          editing = null; toast(newSubj ? `Đã cập nhật. Môn mới “${newSubj}” cũng được thêm` : "Đã cập nhật");
+        } else { item.id = uid(); if (k === "assignments") item.done = false; S[k].push(item); toast(newSubj ? `Đã thêm. Môn mới “${newSubj}” cũng được thêm vào danh sách môn` : "Đã thêm"); }
+        save(); route();
+      });
+
+      document.addEventListener("change", e => {
+        const el = e.target;
+        if (el.id === "ptask") { S.ptask = el.value; save(); }
+        else if (el.id === "rOn") { S.remind.on = el.checked; save(); checkReminder(); toast("Đã lưu nhắc nhở"); }
+        else if (el.id === "rTime") { S.remind.time = el.value || "19:00"; save(); checkReminder(); toast("Đã lưu giờ nhắc"); }
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && $("#modal").innerHTML) { closeM(); pendFn = null; }
+      });
+
+      const BASE_TITLE = document.title;
+      setInterval(() => {
+        const t = S.timer;
+        if (!t) { if (document.title !== BASE_TITLE) document.title = BASE_TITLE; return; }
+        if (t.paused) return;
+        const l = left(t), c = $("#clock");
+        if (c) { c.textContent = fmt(l); const p = $("#pfill"); if (p) p.style.width = Math.min(100, 100 - l / (t.planned * 60000) * 100) + "%"; }
+        document.title = `${fmt(l)} · ${BASE_TITLE}`;
+        if (l <= 0) phaseEnd();
+      }, 1000);
+      setInterval(checkReminder, 30000);
+      window.addEventListener("storage", e => { if (KEY && e.key === KEY && !S.timer) { S = load(); route(); } });
+      window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+      /* ================= Tài khoản, Đồng bộ & Quản trị viên (Firebase Auth + Cloud Firestore) ================= */
+      const FB_RULES_SNIPPET = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwnerEmail() {
+      return request.auth != null && (
+        request.auth.uid == "RBnkzNTq1iPHA99IHlKwhdYkxqN2" ||
+        (request.auth.token.email != null &&
+         request.auth.token.email in ["chaulbfhl32805@gmail.com", "chaulbfhl3805@gmail.com"])
+      );
+    }
+    function isAdmin() {
+      return isOwnerEmail() || (
+        request.auth != null &&
+        exists(/databases/$(database)/documents/bloomi_meta/admin) &&
+        request.auth.token.email != null &&
+        request.auth.token.email in get(/databases/$(database)/documents/bloomi_meta/admin).data.emails
+      );
+    }
+    match /bloomi_meta/admin {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    match /bloomi_users/{userId} {
+      allow read: if (request.auth != null && request.auth.uid == userId) || isAdmin();
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /bloomi_visits/{vid} {
+      allow create, update: if vid.size() >= 6 && vid.size() <= 40;
+      allow read, delete: if isAdmin();
+    }
+  }
+}`;
+      const GOOGLE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/><path fill="#34A853" d="M3.2 7.3l3.2 2.4C7.3 7.6 9.5 5.9 12 5.9c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 8.1 2 4.8 4.2 3.2 7.3z"/><path fill="#FBBC05" d="M12 22c2.6 0 4.9-.9 6.5-2.4l-3-2.5c-.8.6-1.9 1-3.5 1-3.8 0-5.2-2.5-5.5-3.8l-3.2 2.5C4.9 19.9 8.2 22 12 22z"/><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.2-.2-1.7H12v3.9h5.5c-.3 1.4-1.1 2.5-2 3.2l3 2.5c1.8-1.6 3.1-4.3 3.1-7.9z"/></svg>`;
+
+      let fbApp = null, fbAuth = null, fbDb = null, unsubSnap = null;
+      let user = null, guestMode = false, pendingNick = "", oobResetCode = "", lastAuthEmail = "";
+      let saveT = 0, warnedSync = false, syncState = "", cloudReady = false, dbPermErr = false, lastPushRev = 0;
+      let memVid = "v_" + uid() + uid();
+      let adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+      let admState = { loading: false, loaded: false, users: [], visits: [], q: "", sort: "recent", permErr: false, lastAt: "" };
+
+      function detectDevice() {
+        const ua = navigator.userAgent || "";
+        const os = /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Android/i.test(ua) ? "Android" : /Windows/i.test(ua) ? "Windows" : /Mac OS X|Macintosh/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Thiết bị khác";
+        const br = /Edg\//i.test(ua) ? "Edge" : /OPR\/|Opera/i.test(ua) ? "Opera" : /Chrome\//i.test(ua) ? "Chrome" : /Firefox\//i.test(ua) ? "Firefox" : /Safari\//i.test(ua) ? "Safari" : "Trình duyệt";
+        return `${os} · ${br}`;
+      }
+      function getVisitorId() {
+        try {
+          let v = localStorage.getItem("gieo:vid");
+          if (!v || v.length < 6) { v = "v_" + uid() + uid(); localStorage.setItem("gieo:vid", v); }
+          return v.slice(0, 36);
+        } catch (e) { return memVid; }
+      }
+      function providerLabel(u) {
+        if (!u) return "Khách";
+        return (u.providerData || []).map(p => p.providerId === "google.com" ? "Google" : p.providerId === "password" ? "Email & Mật khẩu" : p.providerId).filter(Boolean).join(", ") || "Email";
+      }
+      function procScoreOf(st) {
+        const days = lastDays(7);
+        const posts = (st.postLog || []).filter(d => days.includes(d)).length;
+        const overdue = (st.assignments || []).filter(a => !a.done && a.deadline && daysTo(a.deadline) < 0).length;
+        const past = (st.tasks || []).filter(t => days.includes(t.date) && t.date < today());
+        const missed = past.filter(t => !t.done).length;
+        return Math.min(100, Math.min(40, posts * 8) + Math.min(30, overdue * 15) + (past.length >= 3 ? Math.round(missed / past.length * 30) : 0));
+      }
+      function buildStats(st) {
+        const d7 = lastDays(7), td = today();
+        const tToday = st.tasks.filter(t => t.date === td);
+        const g = st.garden || { gp: 0, harvests: [] }, stg = stageOf(g.gp || 0);
+        const hLen = Array.isArray(g.harvests) ? g.harvests.length : 0;
+        return {
+          nick: (st.profile && st.profile.nick) || "",
+          planMins: (st.profile && st.profile.minutes) || 90,
+          subjectsCount: st.subjects.length,
+          subjectsSummary: st.subjects.map(s => s.name + (s.cur != null || s.goal != null ? ` (${s.cur ?? "?"}→${s.goal ?? "?"})` : "")).join(", ").slice(0, 300),
+          assignOpen: st.assignments.filter(a => !a.done).length,
+          assignDone: st.assignments.filter(a => a.done).length,
+          testsUpcoming: st.tests.filter(x => x.date && daysTo(x.date) >= 0).length,
+          todayDone: tToday.filter(t => t.done).length,
+          todayTotal: tToday.length,
+          tasksDoneAll: st.tasks.filter(t => t.done).length,
+          tasksTotalAll: st.tasks.length,
+          minsToday: sum(st.sessions.filter(x => x.date === td), x => x.actual || 0),
+          mins7d: sum(st.sessions.filter(x => d7.includes(x.date)), x => x.actual || 0),
+          minsAll: sum(st.sessions, x => x.actual || 0),
+          sessionsAll: st.sessions.length,
+          procScore: procScoreOf(st),
+          stage: stg,
+          stageName: STAGES[stg - 1],
+          totalGP: (g.gp || 0) + hLen * TH[5],
+          harvests: hLen
+        };
+      }
+      async function logVisit(tag) {
+        if (!fbDb) return;
+        const vid = getVisitorId();
+        let firstInTab = false;
+        try {
+          const k = "gieo:vlog:" + (user ? user.uid : "guest");
+          if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); firstInTab = true; }
+        } catch (e) { }
+        if (!firstInTab && tag !== "force") return;
+        const payload = {
+          vid,
+          uid: user ? user.uid : "",
+          email: user ? (user.email || "") : "",
+          nick: (S && S.profile && S.profile.nick) || (user && user.displayName) || "",
+          role: user ? "Thành viên" : "Khách",
+          device: detectDevice(),
+          screen: `${window.innerWidth}x${window.innerHeight}`,
+          host: location.protocol === "file:" ? "File trên máy" : (location.host || "Web"),
+          lastPage: location.hash.slice(1) || "dashboard",
+          lastSeenAt: new Date().toISOString()
+        };
+        if (firstInTab && window.firebase.firestore && window.firebase.firestore.FieldValue) {
+          payload.visits = window.firebase.firestore.FieldValue.increment(1);
+        }
+        try { await fbDb.collection("bloomi_visits").doc(vid).set(payload, { merge: true }); } catch (e) { }
+      }
+      async function recordUserLogin(u, rawDoc) {
+        if (!fbDb || !u) return;
+        let logged = false;
+        try { logged = sessionStorage.getItem("gieo:lg:" + u.uid) === "1"; } catch (e) { }
+        if (logged) return;
+        try { sessionStorage.setItem("gieo:lg:" + u.uid, "1"); } catch (e) { }
+        const nowIso = new Date().toISOString(), dev = detectDevice();
+        const prevLogins = (rawDoc && Array.isArray(rawDoc.recentLogins)) ? rawDoc.recentLogins : [];
+        const created = (rawDoc && rawDoc.createdAt) || ((u.metadata && u.metadata.creationTime) ? new Date(u.metadata.creationTime).toISOString() : nowIso);
+        const patch = {
+          createdAt: created,
+          lastLoginAt: nowIso,
+          updatedAt: nowIso,
+          email: u.email || "",
+          nick: (S.profile && S.profile.nick) || u.displayName || "",
+          photoURL: u.photoURL || "",
+          provider: providerLabel(u),
+          lastDevice: dev,
+          recentLogins: [...prevLogins, { at: nowIso, device: dev }].slice(-15)
+        };
+        if (window.firebase.firestore && window.firebase.firestore.FieldValue) {
+          patch.loginCount = window.firebase.firestore.FieldValue.increment(1);
+        } else {
+          patch.loginCount = ((rawDoc && rawDoc.loginCount) || 0) + 1;
+        }
+        try { await userDoc(u.uid).set(patch, { merge: true }); } catch (e) { }
+      }
+
+      function isAdminUser() {
+        if (!user) return false;
+        const em = (user.email || "").toLowerCase();
+        if (em && ADMIN_EMAILS.some(x => String(x).toLowerCase() === em)) return true;
+        return !!adminMeta.isAdmin;
+      }
+      async function checkAdminStatus() {
+        if (!user || !fbDb) {
+          adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+          return;
+        }
+        try {
+          const snap = await fbDb.collection("bloomi_meta").doc("admin").get();
+          if (!snap.exists) {
+            adminMeta = { checked: true, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+          } else {
+            const d = snap.data() || {};
+            const emails = Array.isArray(d.emails) ? d.emails : [];
+            const em = (user.email || "").toLowerCase();
+            const ok = d.ownerUid === user.uid || (em && emails.some(x => String(x).toLowerCase() === em));
+            adminMeta = { checked: true, exists: true, isAdmin: ok, ownerUid: d.ownerUid || "", ownerEmail: d.ownerEmail || "", emails, ruleOutdated: false };
+          }
+        } catch (e) {
+          adminMeta = { checked: true, exists: true, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: isFirestoreSetupOrPermErr(e) };
+        }
+        renderNav();
+        if (current === "profile" || current === "admin") route();
+      }
+
+      function setSync(t) {
+        syncState = t;
+        document.querySelectorAll(".syncst").forEach(el => { el.textContent = t; });
+      }
+      function fmtTimeNow() { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+      function fmtFullTime(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso); if (isNaN(d)) return "—";
+        const diff = Math.round((Date.now() - d.getTime()) / 60000);
+        const hm = `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        if (diff < 2) return `Vừa xong (${hm})`;
+        if (diff < 60) return `${diff} phút trước`;
+        if (diff < 1440 && ds(d) === today()) return `Hôm nay ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      function isOnlineNow(iso) {
+        if (!iso) return false;
+        const d = new Date(iso);
+        return !isNaN(d) && (Date.now() - d.getTime()) < 10 * 60000;
+      }
+      function parseRemoteVal(val) {
+        if (!val || typeof val !== "object") return null;
+        if (typeof val.json === "string") { try { return JSON.parse(val.json); } catch (e) { return null; } }
+        if (val.data && typeof val.data === "object") return val.data;
+        return null;
+      }
+      function isFirestoreSetupOrPermErr(e) {
+        const s = String((e && (e.code || "") + " " + (e.message || "")) || e || "");
+        return /permission[_-]denied|missing or insufficient permissions|database \(default\) does not exist|cloud firestore api has not been used|not-found/i.test(s);
+      }
+      function userDoc(uid) { return fbDb.collection("bloomi_users").doc(uid); }
+      function detachRealtime() {
+        if (unsubSnap) { try { unsubSnap(); } catch (e) { } unsubSnap = null; }
+      }
+      function attachRealtime(uid) {
+        detachRealtime();
+        if (!fbDb || !uid) return;
+        unsubSnap = userDoc(uid).onSnapshot(snap => {
+          if (!user || user.uid !== uid) return;
+          cloudReady = true;
+          if (dbPermErr) { dbPermErr = false; if (current === "profile") route(); }
+          const remote = parseRemoteVal(snap && snap.exists ? snap.data() : null);
+          if (!remote) return;
+          if (remote.rev && remote.rev === lastPushRev) return;
+          if ((remote.rev || 0) > (S.rev || 0)) {
+            const t = S.timer; S = normalize(remote); S.timer = t || null;
+            try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+            setSync("Đã đồng bộ · " + fmtTimeNow());
+            renderNav(); route();
+          }
+        }, err => {
+          if (isFirestoreSetupOrPermErr(err)) {
+            dbPermErr = true; setSync("Cần bật Firestore / Rules");
+            if (current === "profile") route();
+          }
+        });
+      }
+
+      function queueRemote(now) {
+        if (!user || !fbDb) return;
+        clearTimeout(saveT);
+        setSync("Đang lưu…");
+        saveT = setTimeout(push, now ? 0 : 900);
+      }
+      async function push() {
+        if (!user || !fbDb) return;
+        clearTimeout(saveT); saveT = 0;
+        const uid = user.uid;
+        if (!cloudReady) {
+          try {
+            const snap = await userDoc(uid).get();
+            if (!user || user.uid !== uid) return;
+            cloudReady = true;
+            const remote = parseRemoteVal(snap && snap.exists ? snap.data() : null);
+            if (remote && (remote.rev || 0) > (S.rev || 0)) {
+              const t = S.timer; S = normalize(remote); S.timer = t || null;
+              try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+              setSync("Đã đồng bộ · " + fmtTimeNow());
+              renderNav(); route();
+              return;
+            }
+          } catch (e) {
+            handleSyncError(e);
+            return;
+          }
+        }
+        const copy = Object.assign({}, S, { timer: null });
+        if (!copy.rev) copy.rev = Date.now();
+        lastPushRev = copy.rev;
+        try {
+          await userDoc(uid).set({
+            json: JSON.stringify(copy),
+            rev: copy.rev,
+            updatedAt: new Date().toISOString(),
+            email: user.email || "",
+            nick: (copy.profile && copy.profile.nick) || user.displayName || "",
+            photoURL: user.photoURL || "",
+            provider: providerLabel(user),
+            lastDevice: detectDevice(),
+            stats: buildStats(copy)
+          }, { merge: true });
+          warnedSync = false;
+          if (dbPermErr) { dbPermErr = false; if (current === "profile") route(); }
+          setSync("Đã đồng bộ · " + fmtTimeNow());
+        } catch (e) {
+          handleSyncError(e);
+        }
+      }
+      function handleSyncError(e) {
+        console.warn("Bloomi Firestore sync error:", e);
+        if (isFirestoreSetupOrPermErr(e)) {
+          const was = dbPermErr; dbPermErr = true;
+          setSync("Cần bật Firestore / Rules");
+          if (!was) {
+            toast("Chưa lưu được lên Firestore. Mở Hồ sơ học tập để xem 2 bước bật Firestore & Rules.");
+            if (current === "profile") route();
+          }
+          return;
+        }
+        setSync("Chưa đồng bộ");
+        if (!warnedSync) { warnedSync = true; toast("Chưa lưu được lên Firebase. Dữ liệu vẫn an toàn trên máy và sẽ tự thử lại."); }
+        if (!saveT && user) saveT = setTimeout(push, 25000);
+      }
+
+      function guestData() {
+        try {
+          const g = JSON.parse(localStorage.getItem("gieo:v1"));
+          if (g && typeof g === "object" && ["subjects", "assignments", "tests", "tasks", "sessions"].some(k => Array.isArray(g[k]) && g[k].length)) return g;
+        } catch (e) { }
+        return null;
+      }
+      async function pull(quiet, hadCache) {
+        if (!user || !fbDb) return;
+        const uid = user.uid;
+        if (!quiet) setSync("Đang tải…");
+        let snap = null, err = null;
+        try { snap = await userDoc(uid).get(); } catch (e) { err = e; }
+        if (!user || user.uid !== uid) return;
+        if (err) {
+          handleSyncError(err);
+          return;
+        }
+        cloudReady = true; dbPermErr = false;
+        const rawDoc = snap && snap.exists ? snap.data() : null;
+        recordUserLogin(user, rawDoc);
+        const remote = parseRemoteVal(rawDoc);
+        if (remote) {
+          if (!hadCache || (remote.rev || 0) > (S.rev || 0)) {
+            const t = S.timer; S = normalize(remote); S.timer = t || null;
+            if (!S.profile.nick && user.displayName) S.profile.nick = user.displayName.slice(0, 30);
+            try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+            setSync("Đã đồng bộ · " + fmtTimeNow());
+            if (quiet) { renderNav(); route(); }
+          } else if ((remote.rev || 0) < (S.rev || 0)) {
+            queueRemote(true);
+          } else {
+            setSync("Đã đồng bộ · " + fmtTimeNow());
+          }
+          return;
+        }
+        if (quiet) return;
+        if (pendingNick && !S.profile.nick) { S.profile.nick = pendingNick; pendingNick = ""; }
+        else if (!S.profile.nick && user.displayName) S.profile.nick = user.displayName.slice(0, 30);
+        if (hadCache && (S.rev || 0) > 0) { queueRemote(true); return; }
+        const guest = guestData();
+        if (guest) {
+          save();
+          setTimeout(() => {
+            ask("Phát hiện dữ liệu học tập đã nhập trên máy này. Bạn có muốn chuyển toàn bộ vào tài khoản Firebase không?", () => {
+              const nick = S.profile.nick;
+              S = normalize(guest);
+              if (!S.profile.nick && nick) S.profile.nick = nick;
+              save();
+              try { localStorage.removeItem("gieo:v1"); } catch (e) { }
+              toast("Đã đồng bộ dữ liệu máy lên tài khoản Firebase");
+              renderNav(); route();
+            });
+          }, 100);
+        } else {
+          save();
+        }
+      }
+
+      async function startSession(u) {
+        if (user && user.uid === u.uid) return;
+        guestMode = false;
+        try { sessionStorage.removeItem("gieo:guest"); } catch (e) { }
+        detachRealtime();
+        user = u;
+        KEY = "gieo:v1:" + u.uid;
+        let hadCache = false;
+        try { hadCache = !!localStorage.getItem(KEY); } catch (e) { }
+        S = load();
+        if (!S.profile.nick && (pendingNick || u.displayName)) {
+          S.profile.nick = String(pendingNick || u.displayName).slice(0, 30);
+        }
+        cloudReady = false; dbPermErr = false;
+        showGate("loading");
+        await pull(false, hadCache);
+        if (!user || user.uid !== u.uid) return;
+        attachRealtime(u.uid);
+        logVisit();
+        await checkAdminStatus();
+        if (!user || user.uid !== u.uid) return;
+        hideGate();
+        if (isAdminUser() && (!location.hash || location.hash === "#dashboard")) {
+          try { history.replaceState(null, "", location.pathname + location.search + "#admin"); } catch (e) { location.hash = "admin"; }
+        }
+        renderNav(); route(); syncGarden(false);
+      }
+
+      function enterGuest() {
+        detachRealtime();
+        clearTimeout(saveT); saveT = 0;
+        user = null; guestMode = true; cloudReady = false; dbPermErr = false;
+        adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+        try { sessionStorage.setItem("gieo:guest", "1"); } catch (e) { }
+        KEY = "gieo:v1"; S = load(); editing = null;
+        setSync(""); hideGate();
+        logVisit();
+        renderNav(); route(); syncGarden(false);
+        toast("Đang dùng chế độ lưu trên thiết bị này");
+      }
+
+      function onSignedOut() {
+        detachRealtime();
+        clearTimeout(saveT); saveT = 0;
+        user = null; guestMode = false; cloudReady = false; dbPermErr = false;
+        adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+        admState.loaded = false; admState.users = []; admState.visits = [];
+        try { sessionStorage.removeItem("gieo:guest"); } catch (e) { }
+        KEY = null; S = blank(); editing = null; closeM();
+        $("#rem").innerHTML = ""; $("#nav").innerHTML = ""; $("#main").innerHTML = "";
+        setSync(""); document.title = BASE_TITLE; showGate("in");
+      }
+      async function logout() {
+        if (!fbAuth) return;
+        const out = async () => { try { await fbAuth.signOut(); } catch (e) { } if (user) onSignedOut(); };
+        if (saveT || syncState === "Chưa đồng bộ") await push();
+        if ((syncState === "Chưa đồng bộ" || dbPermErr) && !cloudReady) {
+          ask("Dữ liệu mới chưa đồng bộ được lên đám mây (vẫn còn bản lưu tạm trên máy này cho lần đăng nhập tới). Bạn vẫn muốn đăng xuất?", out);
+          return;
+        }
+        await out();
+      }
+
+      function hasPasswordProvider(u) {
+        return !!(u && Array.isArray(u.providerData) && u.providerData.some(p => p && p.providerId === "password"));
+      }
+      function accountHTML() {
+        if (!user) {
+          return `<section class="sec"><h2>Tài khoản & Đồng bộ</h2>
+      <p>Bạn đang dùng <b>chế độ lưu trên thiết bị này</b>. Đăng nhập hoặc tạo tài khoản Firebase để sao lưu đám mây và học tiếp trên điện thoại, máy tính khác.</p>
+      <div class="btns">
+        ${CLOUD ? `<button class="btn" type="button" data-act="open-auth">Đăng nhập / Tạo tài khoản</button>` : ""}
+        <button class="btn ghost" type="button" data-act="theme">Đổi giao diện sáng / tối</button>
+      </div></section>`;
+        }
+        const name = S.profile.nick || user.displayName || (user.email ? user.email.split("@")[0] : "Học sinh");
+        const init = (name.trim()[0] || "B").toUpperCase();
+        const provs = (user.providerData || []).map(p => p.providerId === "google.com" ? "Google" : p.providerId === "password" ? "Email & Mật khẩu" : p.providerId).filter(Boolean).join(", ") || "Firebase";
+        const rulesHelp = dbPermErr ? `<div class="note" style="border-left:4px solid var(--red)">
+    <p><b>Cần tạo / mở quyền Firestore Database trên Firebase Console (tách riêng hoàn toàn với Realtime Database):</b></p>
+    <p class="small">1. Vào menu trái <b>Databases &amp; Storage → Firestore Database → Create database</b>.<br>2. Qua tab <b>Rules</b> của Firestore, dán toàn bộ đoạn dưới đây vào rồi bấm <b>Publish</b>:</p>
+    <div class="codebox">${esc(FB_RULES_SNIPPET)}</div>
+    <div class="btns"><button class="btn ghost" type="button" data-act="copy-rules">Sao chép Rules Firestore</button><button class="btn" type="button" data-act="sync-now">Thử đồng bộ lại</button></div>
+  </div>` : "";
+        const adminBtn = isAdminUser()
+          ? `<a class="btn" href="#admin" style="text-decoration:none;display:inline-flex;align-items:center">Bảng Quản trị viên (Admin)</a>`
+          : "";
+        return `<section class="sec"><h2>Tài khoản Firebase${isAdminUser() ? ` <span class="tag mid" style="vertical-align:middle">Quản trị viên</span>` : ""}</h2>
+    <div class="accard">
+      <div class="av">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(init)}</div>
+      <div class="grow">
+        <div class="t">${esc(name)}</div>
+        <div class="meta"><span>${esc(user.email || "Tài khoản Firebase")}</span><span>Đăng nhập qua: ${esc(provs)}</span></div>
+        <div class="small mut" style="margin-top:2px">Trạng thái: <b class="syncst">${esc(syncState || "Đã kết nối")}</b></div>
+      </div>
+    </div>
+    ${rulesHelp}
+    <div class="btns">
+      ${adminBtn}
+      <button class="btn ghost" type="button" data-act="sync-now">Đồng bộ ngay</button>
+      <button class="btn ghost" type="button" data-act="chg-pw">${hasPasswordProvider(user) ? "Đổi mật khẩu" : "Đặt mật khẩu Email"}</button>
+      <button class="btn ghost" type="button" data-act="theme">Đổi sáng / tối</button>
+      <button class="btn ghost" type="button" data-act="logout">Đăng xuất</button>
+    </div></section>`;
+      }
+
+      /* ================= Trang Quản trị viên tích hợp (#admin) ================= */
+      function parseStudentDoc(id, d) {
+        const st = normalize(parseRemoteVal(d) || {});
+        const stats = Object.assign(buildStats(st), d.stats || {}, buildStats(st));
+        const nick = d.nick || stats.nick || (d.email ? d.email.split("@")[0] : "Học sinh");
+        return {
+          uid: id,
+          email: d.email || "",
+          nick,
+          photoURL: d.photoURL || "",
+          provider: d.provider || "Email",
+          lastDevice: d.lastDevice || "—",
+          createdAt: d.createdAt || d.updatedAt || "",
+          lastLoginAt: d.lastLoginAt || d.updatedAt || "",
+          updatedAt: d.updatedAt || d.lastLoginAt || "",
+          loginCount: d.loginCount || 1,
+          recentLogins: Array.isArray(d.recentLogins) ? d.recentLogins : [],
+          stats,
+          state: st
+        };
+      }
+      function ensureAdminLoaded() {
+        if (!user || !fbDb || admState.loading) return;
+        if (!adminMeta.checked) { checkAdminStatus().then(() => { if (isAdminUser()) loadAdminData(); }); return; }
+        if (isAdminUser() && !admState.loaded) loadAdminData();
+      }
+      async function loadAdminData(manual) {
+        if (!user || !fbDb || admState.loading) return;
+        admState.loading = true; admState.permErr = false;
+        if (current === "admin") $("#main").innerHTML = adminHTML();
+        try {
+          await checkAdminStatus();
+          if (!isAdminUser()) {
+            admState.loading = false;
+            if (current === "admin") $("#main").innerHTML = adminHTML();
+            return;
+          }
+          const [uSnap, vSnap] = await Promise.all([
+            fbDb.collection("bloomi_users").get(),
+            fbDb.collection("bloomi_visits").get().catch(() => ({ docs: [] }))
+          ]);
+          admState.users = uSnap.docs.map(doc => parseStudentDoc(doc.id, doc.data() || {}));
+          admState.visits = (vSnap.docs || []).map(doc => Object.assign({ vid: doc.id }, doc.data() || {}))
+            .sort((a, b) => (b.lastSeenAt || "").localeCompare(a.lastSeenAt || ""));
+          admState.loaded = true;
+          admState.lastAt = fmtTimeNow();
+          if (manual) toast(`Đã tải ${admState.users.length} tài khoản và ${admState.visits.length} thiết bị truy cập`);
+        } catch (e) {
+          console.warn("Bloomi Admin load error:", e);
+          admState.permErr = true;
+        } finally {
+          admState.loading = false;
+          if (current === "admin") $("#main").innerHTML = adminHTML();
+        }
+      }
+      async function claimAdmin() {
+        if (!user || !fbDb) return;
+        const em = (user.email || "").trim();
+        const list = em ? Array.from(new Set([em, em.toLowerCase()])) : [];
+        try {
+          await fbDb.collection("bloomi_meta").doc("admin").set({
+            ownerUid: user.uid,
+            ownerEmail: em,
+            emails: list,
+            createdAt: new Date().toISOString()
+          });
+          toast("Đã kích hoạt quyền Quản trị viên cho " + (em || "tài khoản của bạn"));
+          await checkAdminStatus();
+          location.hash = "admin";
+          loadAdminData();
+        } catch (e) {
+          console.warn("Claim admin error:", e);
+          adminMeta.ruleOutdated = true;
+          toast("Cần cập nhật Firestore Rules bản có phân quyền Admin trước");
+          location.hash = "admin";
+          route();
+        }
+      }
+      async function updateAdminEmails(nextEmails) {
+        if (!user || !fbDb || !isAdminUser()) return;
+        try {
+          await fbDb.collection("bloomi_meta").doc("admin").set({
+            ownerEmail: ADMIN_EMAILS[0] || user.email || "",
+            emails: nextEmails,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          await checkAdminStatus();
+          toast("Đã cập nhật danh sách Quản trị viên");
+          if (current === "admin") route();
+        } catch (e) {
+          toast("Không cập nhật được: " + authMsg(e));
+        }
+      }
+
+      function filteredAdminUsers() {
+        const q = (admState.q || "").trim().toLocaleLowerCase("vi");
+        let arr = admState.users.filter(u => {
+          if (!q) return true;
+          const hay = `${u.nick} ${u.email} ${u.lastDevice} ${u.provider} ${u.stats.subjectsSummary}`.toLocaleLowerCase("vi");
+          return hay.includes(q);
+        });
+        const s = admState.sort;
+        arr.sort((a, b) => {
+          if (s === "mins") return (b.stats.minsAll - a.stats.minsAll) || (b.updatedAt || "").localeCompare(a.updatedAt || "");
+          if (s === "gp") return (b.stats.totalGP - a.stats.totalGP) || (b.stats.minsAll - a.stats.minsAll);
+          if (s === "proc") return (b.stats.procScore - a.stats.procScore) || (b.updatedAt || "").localeCompare(a.updatedAt || "");
+          if (s === "logins") return (b.loginCount - a.loginCount) || (b.updatedAt || "").localeCompare(a.updatedAt || "");
+          return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+        });
+        return arr;
+      }
+      function renderAdminTables() {
+        const list = filteredAdminUsers();
+        const rows = list.length ? `<div class="tblwrap"><table class="tbl">
+    <thead><tr>
+      <th>Học sinh</th>
+      <th>Truy cập &amp; Thiết bị</th>
+      <th>Việc &amp; Môn học</th>
+      <th>Pomodoro</th>
+      <th>Trì hoãn &amp; Vườn</th>
+      <th></th>
+    </tr></thead>
+    <tbody>${list.map(u => {
+          const on = isOnlineNow(u.updatedAt || u.lastLoginAt);
+          const pc = u.stats.procScore >= 55 ? "hi" : u.stats.procScore >= 25 ? "mid" : "lo";
+          const isAdmRow = ADMIN_EMAILS.some(x => x.toLowerCase() === (u.email || "").toLowerCase());
+          return `<tr>
+        <td><b>${esc(u.nick)}</b>${isAdmRow ? ` <span class="tag mid">Admin</span>` : ""}<div class="small mut">${esc(u.email || u.uid.slice(0, 8))}</div><span class="tag">${esc(u.provider)}</span></td>
+        <td><div><span class="dot${on ? " on" : ""}"></span><b>${on ? "Đang online" : esc(fmtFullTime(u.updatedAt || u.lastLoginAt))}</b></div>
+          <div class="small mut">Đăng nhập: <b>${u.loginCount}</b> lần · ${esc(u.lastDevice)}</div></td>
+        <td><div>Hôm nay: <b>${u.stats.todayDone}/${u.stats.todayTotal}</b> việc</div>
+          <div class="small mut">Tổng xong: ${u.stats.tasksDoneAll} · ${u.stats.subjectsCount} môn · ${u.stats.assignOpen} BT mở</div></td>
+        <td><div><b>${u.stats.minsAll}</b> phút (${u.stats.sessionsAll} phiên)</div>
+          <div class="small mut">Hôm nay: ${u.stats.minsToday}p · 7 ngày: ${u.stats.mins7d}p</div></td>
+        <td><div><span class="tag ${pc}">Trì hoãn ${u.stats.procScore}/100</span></div>
+          <div class="small mut" style="margin-top:4px">${esc(u.stats.stageName)} · <b>${u.stats.totalGP} GP</b>${u.stats.harvests ? ` · 🌾${u.stats.harvests}` : ""}</div></td>
+        <td><button class="lnk go" type="button" data-act="adm-view" data-id="${esc(u.uid)}">Chi tiết</button></td>
+      </tr>`;
+        }).join("")}</tbody></table></div>`
+          : `<div class="empty">${plantSVG(1, "Không tìm thấy")}<p>Chưa có học sinh nào khớp với bộ lọc hiện tại.</p></div>`;
+
+        const vList = admState.visits.slice(0, 40);
+        const vRows = vList.length ? `<div class="tblwrap"><table class="tbl">
+    <thead><tr><th>Người truy cập</th><th>Loại</th><th>Vào gần nhất</th><th>Số lượt mở</th><th>Thiết bị &amp; Màn hình</th><th>Trang</th></tr></thead>
+    <tbody>${vList.map(v => {
+          const on = isOnlineNow(v.lastSeenAt);
+          const who = v.email ? `${v.nick ? v.nick + " · " : ""}${v.email}` : (v.nick ? `${v.nick} (Khách)` : `Khách #${String(v.vid || "").slice(-6)}`);
+          return `<tr>
+        <td><b>${esc(who)}</b></td>
+        <td><span class="tag${v.role === "Thành viên" ? " mid" : ""}">${esc(v.role || "Khách")}</span></td>
+        <td><span class="dot${on ? " on" : ""}"></span>${on ? "<b>Đang xem web</b> · " : ""}${esc(fmtFullTime(v.lastSeenAt))}</td>
+        <td><b>${v.visits || 1}</b> lượt</td>
+        <td>${esc(v.device || "—")} <span class="mut small">(${esc(v.screen || "")})</span></td>
+        <td class="small mut">#${esc(v.lastPage || "dashboard")} · ${esc(v.host || "")}</td>
+      </tr>`;
+        }).join("")}</tbody></table></div>`
+          : `<p class="mut">Chưa có nhật ký lượt truy cập nào được ghi nhận.</p>`;
+
+        return `<section class="sec" style="padding-top:8px;border-top:0">
+    <h2>Học sinh &amp; Tiến độ học tập (${list.length}/${admState.users.length})</h2>
+    ${rows}
+  </section>
+  <section class="sec">
+    <h2>Ai vừa vào web (${admState.visits.length} thiết bị — gồm cả Khách &amp; Thành viên)</h2>
+    <p class="small mut">Ghi nhận tự động mỗi khi có người mở trang Bloomi trên trình duyệt.</p>
+    ${vRows}
+  </section>`;
+      }
+
+      function adminHTML() {
+        if (!user) {
+          return `<div class="page">${head("Quản trị viên", "Đăng nhập bằng tài khoản Quản trị viên để xem danh sách người vào web, lịch sử đăng nhập và tiến độ học tập.")}
+      <div class="btns"><button class="btn" type="button" data-act="open-auth">Đăng nhập Quản trị viên</button></div></div>`;
+        }
+        if (!isAdminUser()) {
+          return `<div class="page">${head("Không có quyền truy cập", "Trang này chỉ dành cho Quản trị viên (" + esc(ADMIN_EMAILS[0] || "") + ").")}
+      <div class="btns"><a class="btn ghost" href="#dashboard" style="text-decoration:none;display:inline-flex;align-items:center">Về trang Tổng quan</a></div></div>`;
+        }
+        if (adminMeta.ruleOutdated || admState.permErr) {
+          return `<div class="page">${head("Cập nhật Firestore Rules cho Admin", "Dán đoạn Rules bên dưới vào Firestore Database → tab Rules → Publish để mở quyền đọc thống kê cho " + esc(ADMIN_EMAILS[0]) + ".")}
+      <section class="sec">
+        <div class="codebox">${esc(FB_RULES_SNIPPET)}</div>
+        <div class="btns">
+          <button class="btn" type="button" data-act="copy-rules">1. Sao chép Rules</button>
+          <button class="btn ghost" type="button" data-act="adm-reload">2. Đã Publish — Tải dữ liệu</button>
+        </div>
+      </section></div>`;
+        }
+        if (admState.loading) {
+          return `<div class="page">${head("Bảng điều khiển Quản trị viên", "Đang tải dữ liệu học sinh và lượt truy cập từ Cloud Firestore…")}</div>`;
+        }
+
+        const U = admState.users, V = admState.visits, td = today();
+        const activeToday = U.filter(u => (u.updatedAt || "").slice(0, 10) === td || (u.lastLoginAt || "").slice(0, 10) === td).length;
+        const onlineCount = U.filter(u => isOnlineNow(u.updatedAt || u.lastLoginAt)).length;
+        const totalMins = sum(U, u => u.stats.minsAll || 0);
+        const totalDone = sum(U, u => u.stats.tasksDoneAll || 0);
+        const totalVisits = sum(V, v => v.visits || 1);
+        const ownerEm = (ADMIN_EMAILS[0] || adminMeta.ownerEmail || "").toLowerCase();
+        const uniqEmails = Array.from(new Set([ownerEm, ...(adminMeta.emails || []).map(e => String(e).toLowerCase())])).filter(Boolean);
+
+        return `<div class="page">
+    <header class="hero">
+      <p class="date">Quản trị hệ thống · Cập nhật lúc ${esc(admState.lastAt || fmtTimeNow())}</p>
+      <h1>Bảng điều khiển Quản trị viên</h1>
+      <p class="lead mut">Theo dõi ai vào web, lịch sử đăng nhập, thời gian học Pomodoro và tiến độ của từng học sinh theo thời gian thực.</p>
+      <div class="btns">
+        <button class="btn" type="button" data-act="adm-reload">Làm mới dữ liệu</button>
+        <button class="btn ghost" type="button" data-act="adm-csv">Xuất báo cáo Excel (.csv)</button>
+      </div>
+    </header>
+    <section class="sec">
+      <dl class="facts">
+        <div><dt>Tài khoản học sinh</dt><dd>${U.length}</dd></div>
+        <div><dt>Hoạt động hôm nay</dt><dd>${activeToday}${onlineCount ? ` <span class="small mut">(${onlineCount} online)</span>` : ""}</dd></div>
+        <div><dt>Thiết bị / Lượt vào web</dt><dd>${V.length} / ${totalVisits}</dd></div>
+        <div><dt>Tổng phút Pomodoro</dt><dd>${totalMins}p</dd></div>
+        <div><dt>Tổng việc hoàn thành</dt><dd>${totalDone}</dd></div>
+      </dl>
+    </section>
+    <section class="sec" style="padding-bottom:0">
+      <div class="admbar">
+        <label class="small">Tìm kiếm học sinh (tên, email, môn học, thiết bị)<input id="admSearch" type="search" placeholder="Gõ tên, email hoặc môn học…" value="${esc(admState.q)}"></label>
+        <label class="small">Sắp xếp theo<select id="admSort">
+          <option value="recent"${admState.sort === "recent" ? " selected" : ""}>Hoạt động gần nhất</option>
+          <option value="mins"${admState.sort === "mins" ? " selected" : ""}>Phút học nhiều nhất</option>
+          <option value="gp"${admState.sort === "gp" ? " selected" : ""}>Điểm vườn lúa (GP) cao nhất</option>
+          <option value="proc"${admState.sort === "proc" ? " selected" : ""}>Mức độ trì hoãn cao nhất</option>
+          <option value="logins"${admState.sort === "logins" ? " selected" : ""}>Số lần đăng nhập nhiều nhất</option>
+        </select></label>
+      </div>
+    </section>
+    <div id="admResults">${renderAdminTables()}</div>
+    <section class="sec">
+      <h2>Phân quyền Quản trị viên</h2>
+      <p class="small mut">Quản trị viên chính (cố định): <b>${esc(ownerEm)}</b>. Bạn có thể cấp thêm quyền xem cho email đồng quản trị khác nếu cần.</p>
+      <div style="margin-bottom:12px">${uniqEmails.map(em => `<div class="row"><div class="grow"><b>${esc(em)}</b>${em === ownerEm ? ` <span class="tag mid">Quản trị chính</span>` : ""}</div>${em !== ownerEm ? `<button class="lnk danger" type="button" data-act="adm-rm-email" data-id="${esc(em)}">Gỡ quyền</button>` : ""}</div>`).join("")}</div>
+      <form class="frm" data-admform="1" novalidate style="max-width:520px">
+        <label>Thêm email Quản trị viên mới<input name="email" type="email" placeholder="giaovien@email.com"></label>
+        <div class="frm-act"><button class="btn ghost" type="submit">Thêm Admin</button></div>
+      </form>
+    </section>
+  </div>`;
+      }
+
+      function openStudentDetail(uid) {
+        const u = admState.users.find(x => x.uid === uid); if (!u) return;
+        const st = u.state, snameOf = id => (st.subjects.find(x => x.id === id) || {}).name || "Khác";
+        const subHTML = st.subjects.length
+          ? st.subjects.map(s => `<div class="row"><div class="grow"><b>${esc(s.name)}</b> <span class="mut small">Điểm ${s.cur ?? "?"} → ${s.goal ?? "?"}</span>${s.weak ? `<div class="small mut">Cần cải thiện: ${esc(s.weak)}</div>` : ""}</div></div>`).join("")
+          : `<p class="small mut">Chưa nhập môn học.</p>`;
+        const taskList = st.tasks.slice(-10).reverse();
+        const taskHTML = taskList.length
+          ? taskList.map(t => `<div class="row${t.done ? " done" : ""}"><div class="grow"><span class="t">${t.done ? "✓ " : "○ "}${esc(t.title)}</span><div class="small mut">${esc(t.date)} · ${t.min} phút · Ưu tiên ${esc(t.priority || "Trung bình")}</div></div></div>`).join("")
+          : `<p class="small mut">Chưa có việc nào.</p>`;
+        const assignHTML = st.assignments.length
+          ? st.assignments.slice(-8).map(a => `<div class="row${a.done ? " done" : ""}"><div class="grow"><b>${esc(a.title)}</b> <span class="small mut">(${esc(snameOf(a.subjectId))})</span><div class="small mut">${a.deadline ? "Hạn " + fmtDate(a.deadline) : "Không hạn"} · ${a.done ? "Đã xong" : "Chưa xong"}</div></div></div>`).join("")
+          : `<p class="small mut">Chưa có bài tập.</p>`;
+        const logs = (u.recentLogins || []).slice().reverse();
+        const logHTML = logs.length
+          ? logs.map(l => `<div class="small mut" style="padding:3px 0;border-bottom:1px dashed var(--line)">• ${esc(fmtFullTime(l.at))} — ${esc(l.device || "")}</div>`).join("")
+          : `<p class="small mut">Lần đăng nhập gần nhất: ${esc(fmtFullTime(u.lastLoginAt))} (${esc(u.lastDevice)})</p>`;
+
+        dlg(`<h2>Hồ sơ học sinh: ${esc(u.nick)}</h2>
+    <p class="small mut">${esc(u.email)} · Đăng nhập qua ${esc(u.provider)} · Thiết bị: ${esc(u.lastDevice)}<br>
+      Tạo TK: ${esc(fmtFullTime(u.createdAt))} · Hoạt động cuối: <b>${esc(fmtFullTime(u.updatedAt))}</b> · Tổng đăng nhập: <b>${u.loginCount}</b> lần</p>
+    <dl class="facts" style="margin:12px 0;padding:12px;background:var(--blue-soft);border-radius:8px">
+      <div><dt>Phút học 7 ngày / Tổng</dt><dd style="font-size:1.6rem">${u.stats.mins7d} / ${u.stats.minsAll}p</dd></div>
+      <div><dt>Phiên Pomodoro</dt><dd style="font-size:1.6rem">${u.stats.sessionsAll}</dd></div>
+      <div><dt>Việc xong (Hôm nay / Tổng)</dt><dd style="font-size:1.6rem">${u.stats.todayDone}/${u.stats.todayTotal} · ${u.stats.tasksDoneAll}</dd></div>
+      <div><dt>Trì hoãn / Vườn lúa</dt><dd style="font-size:1.6rem">${u.stats.procScore}đ · ${u.stats.totalGP} GP</dd></div>
+    </dl>
+    <h3 style="margin-top:14px">Môn học &amp; Mục tiêu (${st.subjects.length})</h3>${subHTML}
+    <h3 style="margin-top:14px">Bài tập đã nhập (${st.assignments.length})</h3>${assignHTML}
+    <h3 style="margin-top:14px">10 việc gần nhất</h3>${taskHTML}
+    <h3 style="margin-top:14px">Lịch sử đăng nhập gần đây</h3>${logHTML}
+    <div class="btns" style="margin-top:16px"><button class="btn" type="button" data-act="mlater">Đóng</button></div>`, true);
+      }
+
+      function exportAdminCSV() {
+        const list = filteredAdminUsers();
+        if (!list.length) { toast("Chưa có dữ liệu học sinh để xuất"); return; }
+        const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const header = ["Biệt danh", "Email", "Phương thức ĐN", "Số lần ĐN", "Đăng nhập gần nhất", "Hoạt động gần nhất", "Thiết bị", "Mục tiêu tự học/ngày (phút)", "Số môn học", "Chi tiết môn", "Việc hôm nay (Xong/Tổng)", "Tổng việc đã xong", "Phút học hôm nay", "Phút học 7 ngày", "Tổng phút Pomodoro", "Số phiên Pomodoro", "Điểm trì hoãn (/100)", "Giai đoạn lúa", "Tổng GP", "Bông thu hoạch"];
+        const lines = [header.map(cell).join(",")];
+        list.forEach(u => {
+          lines.push([
+            u.nick, u.email, u.provider, u.loginCount, u.lastLoginAt, u.updatedAt, u.lastDevice,
+            u.stats.planMins, u.stats.subjectsCount, u.stats.subjectsSummary,
+            `${u.stats.todayDone}/${u.stats.todayTotal}`, u.stats.tasksDoneAll,
+            u.stats.minsToday, u.stats.mins7d, u.stats.minsAll, u.stats.sessionsAll,
+            u.stats.procScore, u.stats.stageName, u.stats.totalGP, u.stats.harvests
+          ].map(cell).join(","));
+        });
+        try {
+          const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href = url; a.download = `bloomi-quan-tri-${today()}.csv`;
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast(`Đã xuất báo cáo ${list.length} học sinh ra file Excel (.csv)`);
+        } catch (e) { toast("Không xuất được file CSV"); }
+      }
+
+      function openChangePw() {
+        if (!user) return;
+        const hasPw = hasPasswordProvider(user);
+        dlg(`<h2>${hasPw ? "Đổi mật khẩu" : "Đặt mật khẩu cho tài khoản"}</h2>
+    <p class="small mut">${hasPw ? "Nhập mật khẩu hiện tại và mật khẩu mới (ít nhất 6 ký tự)." : "Tài khoản Google này chưa có mật khẩu riêng. Chúng tôi có thể gửi liên kết đặt mật khẩu tới " + esc(user.email) + "."}</p>
+    ${hasPw ? `<form class="gform" data-pwform="1" novalidate>
+      <label>Mật khẩu hiện tại<div class="pwbox"><input name="oldpw" type="password" autocomplete="current-password"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
+      <label>Mật khẩu mới (ít nhất 6 ký tự)<div class="pwbox"><input name="newpw" type="password" autocomplete="new-password"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
+      <div id="pwmsg" class="gmsg err small" role="alert"></div>
+      <div class="btns"><button class="btn" type="submit">Cập nhật mật khẩu</button><button class="btn ghost" type="button" data-act="mlater">Hủy</button></div>
+    </form>` : `<div class="btns"><button class="btn" type="button" data-act="send-pw-link">Gửi email đặt mật khẩu</button><button class="btn ghost" type="button" data-act="mlater">Đóng</button></div>`}`);
+      }
+
+      async function testConn() {
+        const el = $("#gmsg"); if (!el) return;
+        el.className = "gmsg small";
+        el.textContent = "Đang kiểm tra kết nối tới Firebase…";
+        const L = [`Dự án Firebase: ${FIREBASE_CONFIG.projectId}`];
+        if (!CLOUD) {
+          L.push("✗ Chưa tải được thư viện Firebase từ gstatic.com. Kiểm tra kết nối Internet hoặc tiện ích chặn quảng cáo.");
+          el.textContent = L.join("\n"); return;
+        }
+        let authOk = false;
+        try {
+          const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, { cache: "no-store" });
+          if (r.status === 200) {
+            const j = await r.json();
+            authOk = true;
+            L.push(`✓ Firebase Auth: kết nối tốt (miền cho phép: ${(j.authorizedDomains || []).slice(0, 4).join(", ")})`);
+          } else {
+            L.push(`✗ Firebase Auth trả mã ${r.status}. Kiểm tra lại apiKey hoặc bật Authentication trên Firebase Console.`);
+          }
+        } catch (e) {
+          L.push("✗ Không kết nối được tới máy chủ Firebase Auth. Kiểm tra mạng Internet hoặc tường lửa.");
+        }
+        try {
+          const fsUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_CONFIG.projectId)}/databases/(default)/documents/bloomi_users/ping_check`;
+          const r2 = await fetch(fsUrl, { cache: "no-store" });
+          const txt = await r2.text();
+          if (r2.status === 200 || r2.status === 404 || (r2.status === 403 && /Missing or insufficient permissions/i.test(txt))) {
+            L.push("✓ Cloud Firestore: đã tạo và sẵn sàng hoạt động (tách rời hoàn toàn với Realtime Database).");
+          } else if (r2.status === 403 && /ACCESS_DENIED|has not been used/i.test(txt)) {
+            L.push("! Cloud Firestore chưa được khởi tạo: vào Firebase Console → Databases & Storage → Firestore Database → bấm Create database.");
+          } else {
+            L.push(`! Cloud Firestore phản hồi mã ${r2.status}.`);
+          }
+        } catch (e) {
+          L.push("✗ Không kiểm tra được Cloud Firestore.");
+        }
+        if (location.protocol === "file:") {
+          L.push("ℹ Bạn đang mở trực tiếp file .html (file://): Đăng ký & Đăng nhập bằng Email/Mật khẩu hoạt động bình thường. Nếu muốn dùng nút Đăng nhập Google, hãy mở qua http://localhost hoặc đưa lên web host.");
+        }
+        if (authOk) {
+          L.push("→ Lưu ý trên Firebase Console: nhớ bật Email/Password trong mục Authentication → Sign-in method.");
+        }
+        el.textContent = L.join("\n");
+      }
+
+      function authMsg(err) {
+        const code = String((err && err.code) || ""), m = String((err && err.message) || err || "");
+        if (/invalid-credential|wrong-password|user-not-found|invalid-login-credentials/i.test(code + m)) return "Email hoặc mật khẩu chưa đúng.";
+        if (/invalid-email/i.test(code + m)) return "Định dạng email chưa hợp lệ (ví dụ: ten@email.com).";
+        if (/email-already-in-use/i.test(code + m)) return "Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.";
+        if (/weak-password/i.test(code + m)) return "Mật khẩu cần ít nhất 6 ký tự.";
+        if (/operation-not-allowed|configuration-not-found/i.test(code + m)) return "Phương thức đăng nhập này chưa bật trên Firebase. Vào Firebase Console → Authentication → Sign-in method → bật Email/Password (và Google).";
+        if (/popup-closed-by-user|cancelled-popup-request/i.test(code + m)) return "Bạn đã đóng cửa sổ đăng nhập Google.";
+        if (/popup-blocked/i.test(code + m)) return "Trình duyệt chặn cửa sổ bật lên (popup). Hãy cho phép popup rồi bấm lại.";
+        if (/operation-not-supported-in-this-environment/i.test(code + m)) return "Đăng nhập Google cần chạy trang qua http://localhost hoặc web host (trình duyệt không mở OAuth popup trên file:///). Bạn hãy dùng Email & Mật khẩu hoặc mở bằng Live Server / localhost.";
+        if (/unauthorized-domain/i.test(code + m)) return "Tên miền hiện tại chưa được cấp phép. Vào Firebase Console → Authentication → Settings → Authorized domains để thêm miền này.";
+        if (/too-many-requests/i.test(code + m)) return "Thử quá nhiều lần liên tiếp. Hãy đợi vài phút rồi thử lại.";
+        if (/user-disabled/i.test(code + m)) return "Tài khoản này đã bị khóa trên hệ thống.";
+        if (/requires-recent-login/i.test(code + m)) return "Phiên đăng nhập đã cũ. Hãy đăng xuất rồi đăng nhập lại để đổi mật khẩu.";
+        if (/expired-action-code|invalid-action-code/i.test(code + m)) return "Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu gửi lại email mới.";
+        if (/network-request-failed|failed to fetch/i.test(code + m)) return "Lỗi kết nối mạng tới Firebase. Kiểm tra Internet hoặc tắt thử tiện ích chặn quảng cáo.";
+        return "Không thực hiện được: " + (code ? `${code} — ` : "") + m;
+      }
+
+      /* Màn hình Đăng nhập / Đăng ký */
+      function pwInputHTML(name, ac, placeholder) {
+        return `<div class="pwbox"><input name="${name}" type="password" autocomplete="${ac}" placeholder="${esc(placeholder || "")}"><button type="button" class="pwbtn" data-act="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div>`;
+      }
+      function gateHTML(mode, msg, ok) {
+        if (mode === "loading") return `<div class="dlg"><div class="ghead">${plantSVG(3, "Bloomi")}<div><h2>Bloomi</h2><p class="small mut" style="margin:0">Đang đồng bộ dữ liệu từ Firebase…</p></div></div></div>`;
+        const isTab = mode === "in" || mode === "up";
+        const title = { in: "Chào mừng trở lại", up: "Tạo tài khoản Bloomi", reset: "Quên mật khẩu", recover: "Đặt mật khẩu mới" }[mode] || "Đăng nhập";
+        const submit = { in: "Đăng nhập", up: "Đăng ký & Bắt đầu học", reset: "Gửi email đặt lại mật khẩu", recover: "Lưu mật khẩu mới" }[mode];
+        const tabs = isTab ? `<div class="gtabs" role="tablist">
+    <button type="button" role="tab" aria-selected="${mode === "in"}" class="gtab${mode === "in" ? " on" : ""}" data-act="g-in">Đăng nhập</button>
+    <button type="button" role="tab" aria-selected="${mode === "up"}" class="gtab${mode === "up" ? " on" : ""}" data-act="g-up">Đăng ký mới</button>
+  </div>` : "";
+        const googlePart = isTab ? `<div class="gdiv">hoặc</div>
+    <button type="button" class="gbtn" data-act="g-google">${GOOGLE_SVG}<span>Tiếp tục với Google</span></button>` : "";
+        const extraLinks = mode === "in" ? `<button type="button" class="lnk" data-act="g-reset">Quên mật khẩu?</button>`
+          : (mode === "reset" || mode === "recover") ? `<button type="button" class="lnk" data-act="g-in">← Quay lại đăng nhập</button>` : "";
+        return `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gt">
+    <div class="ghead">${plantSVG(3, "Bloomi")}<div><h2 id="gt" style="margin:0">${title}</h2><p class="small mut" style="margin:2px 0 0">Lưu tiến độ học, Pomodoro và vườn lúa trên mọi thiết bị.</p></div></div>
+    ${tabs}
+    <form class="gform" data-gate="${mode}" novalidate>
+      ${mode === "up" ? `<label>Tên gọi / Biệt danh<input name="nick" type="text" maxlength="30" autocomplete="nickname" placeholder="Ví dụ: Minh"></label>` : ""}
+      ${mode !== "recover" ? `<label>Email *<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="ten@email.com" value="${esc(lastAuthEmail)}"></label>` : ""}
+      ${mode === "in" ? `<label>Mật khẩu *${pwInputHTML("password", "current-password", "Nhập mật khẩu")}</label>` : ""}
+      ${mode === "up" ? `<label>Mật khẩu * (ít nhất 6 ký tự)${pwInputHTML("password", "new-password", "Tối thiểu 6 ký tự")}</label>
+        <label>Nhập lại mật khẩu *${pwInputHTML("password2", "new-password", "Nhập lại mật khẩu")}</label>` : ""}
+      ${mode === "recover" ? `<label>Mật khẩu mới * (ít nhất 6 ký tự)${pwInputHTML("password", "new-password", "Tối thiểu 6 ký tự")}</label>` : ""}
+      <div id="gmsg" class="gmsg small${ok ? " ok" : msg ? " err" : ""}" style="margin:0;min-height:0" role="alert" aria-live="polite">${esc(msg || "")}</div>
+      <button class="btn" type="submit">${submit}</button>
+    </form>
+    ${googlePart}
+    <div class="btns" style="justify-content:space-between;align-items:center">
+      <div>${extraLinks}<button type="button" class="lnk" data-act="g-test">Kiểm tra kết nối</button></div>
+      ${guestMode ? `<button type="button" class="lnk" data-act="g-close">Đóng</button>` : `<button type="button" class="lnk" data-act="g-guest">Dùng trên máy (không cần TK)</button>`}
+    </div>
+  </div>`;
+      }
+      function showGate(mode, msg, ok) {
+        const g = $("#gate"); g.innerHTML = gateHTML(mode, msg, ok); g.hidden = false;
+        document.querySelector(".app").inert = true;
+        const i = (mode === "in" && lastAuthEmail && g.querySelector('input[name="password"]')) || g.querySelector("input");
+        if (i) i.focus();
+      }
+      function hideGate() {
+        const g = $("#gate"); g.hidden = true; g.innerHTML = "";
+        document.querySelector(".app").inert = false;
+      }
+      function gateSay(m, ok) {
+        const el = $("#gmsg"); if (!el) return;
+        el.className = "gmsg small " + (ok ? "ok" : "err");
+        el.textContent = m;
+        try { el.scrollIntoView({ block: "nearest" }); } catch (e) { }
+      }
+
+      async function signInGoogle(btn) {
+        if (!fbAuth) return gateSay("Chưa khởi tạo được Firebase Auth.");
+        if (location.protocol === "file:") {
+          return gateSay("Đăng nhập Google cần mở trang qua http://localhost hoặc web host (trình duyệt không cho mở popup Google trên file:///). Bạn có thể Đăng ký / Đăng nhập bằng Email & Mật khẩu ngay bên trên!");
+        }
+        if (btn) btn.disabled = true;
+        gateSay("Đang mở cửa sổ đăng nhập Google…", true);
+        try {
+          const provider = new window.firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          const res = await fbAuth.signInWithPopup(provider);
+          if (res && res.user) await startSession(res.user);
+        } catch (err) {
+          console.error("Bloomi Google login error:", err);
+          gateSay(authMsg(err), false);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      document.addEventListener("click", async e => {
+        const b = e.target.closest("[data-act]"); if (!b) return;
+        const a = b.dataset.act;
+        if (a === "g-in" || a === "g-up" || a === "g-reset") showGate(a.slice(2));
+        else if (a === "g-google") signInGoogle(b);
+        else if (a === "g-guest") enterGuest();
+        else if (a === "g-close") hideGate();
+        else if (a === "open-auth") showGate("in");
+        else if (a === "g-test") testConn();
+        else if (a === "logout") logout();
+        else if (a === "pw-toggle") {
+          const inp = b.parentElement && b.parentElement.querySelector("input");
+          if (inp) { const show = inp.type === "password"; inp.type = show ? "text" : "password"; b.textContent = show ? "Ẩn" : "Hiện"; inp.focus(); }
+        }
+        else if (a === "sync-now") {
+          if (!user) return;
+          toast("Đang đồng bộ với Firebase…");
+          if (saveT || !cloudReady) await push(); else await pull(false, true);
+          if (!dbPermErr && syncState.startsWith("Đã đồng bộ")) toast("Đã đồng bộ dữ liệu thành công");
+        }
+        else if (a === "chg-pw") openChangePw();
+        else if (a === "send-pw-link") {
+          if (!user || !user.email || !fbAuth) return;
+          b.disabled = true;
+          try { await fbAuth.sendPasswordResetEmail(user.email); closeM(); toast("Đã gửi email đặt mật khẩu tới " + user.email); }
+          catch (err) { toast(authMsg(err)); b.disabled = false; }
+        }
+        else if (a === "copy-rules") {
+          try { await navigator.clipboard.writeText(FB_RULES_SNIPPET); toast("Đã sao chép đoạn Rules"); }
+          catch (err) { toast("Hãy bôi đen và chép đoạn Rules trong khung"); }
+        }
+        else if (a === "adm-claim") claimAdmin();
+        else if (a === "adm-reload") loadAdminData(true);
+        else if (a === "adm-view") openStudentDetail(b.dataset.id);
+        else if (a === "adm-csv") exportAdminCSV();
+        else if (a === "adm-rm-email") {
+          const rm = String(b.dataset.id || "").toLowerCase();
+          if (!rm) return;
+          ask(`Gỡ quyền Quản trị viên của ${rm}?`, () => {
+            const next = (adminMeta.emails || []).filter(x => String(x).toLowerCase() !== rm);
+            updateAdminEmails(next);
+          });
+        }
+      });
+
+      document.addEventListener("input", e => {
+        if (e.target && e.target.id === "admSearch") {
+          admState.q = e.target.value;
+          const box = $("#admResults"); if (box) box.innerHTML = renderAdminTables();
+        }
+      });
+      document.addEventListener("change", e => {
+        if (e.target && e.target.id === "admSort") {
+          admState.sort = e.target.value;
+          const box = $("#admResults"); if (box) box.innerHTML = renderAdminTables();
+        }
+      });
+
+      document.addEventListener("submit", async e => {
+        const admForm = e.target.closest ? e.target.closest("form[data-admform]") : null;
+        if (admForm) {
+          e.preventDefault();
+          const inp = admForm.querySelector('input[name="email"]');
+          const em = (inp ? inp.value : "").trim();
+          if (!/^\S+@\S+\.\S+$/.test(em)) { toast("Nhập email hợp lệ để cấp quyền Admin"); return; }
+          const next = Array.from(new Set([...(adminMeta.emails || []), em, em.toLowerCase()]));
+          await updateAdminEmails(next);
+          if (inp) inp.value = "";
+          return;
+        }
+
+        const pwForm = e.target.closest ? e.target.closest("form[data-pwform]") : null;
+        if (pwForm && user && fbAuth) {
+          e.preventDefault();
+          const v = {}; new FormData(pwForm).forEach((x, k) => { v[k] = String(x); });
+          const say = m => { const el = $("#pwmsg"); if (el) el.textContent = m; };
+          if (!v.oldpw) return say("Nhập mật khẩu hiện tại.");
+          if (!v.newpw || v.newpw.length < 6) return say("Mật khẩu mới cần ít nhất 6 ký tự.");
+          if (v.oldpw === v.newpw) return say("Mật khẩu mới nên khác mật khẩu hiện tại.");
+          const btn = pwForm.querySelector("button[type=submit]");
+          btn.disabled = true; say("");
+          try {
+            const cred = window.firebase.auth.EmailAuthProvider.credential(user.email, v.oldpw);
+            await user.reauthenticateWithCredential(cred);
+            await user.updatePassword(v.newpw);
+            closeM(); toast("Đã đổi mật khẩu thành công");
+          } catch (err) {
+            say(authMsg(err));
+          } finally { btn.disabled = false; }
+          return;
+        }
+
+        const f = e.target.closest ? e.target.closest("form[data-gate]") : null;
+        if (!f) return;
+        e.preventDefault();
+        if (!fbAuth) return gateSay("Chưa tải được dịch vụ Firebase Auth. Kiểm tra mạng Internet rồi tải lại trang.");
+        const mode = f.dataset.gate, v = {};
+        new FormData(f).forEach((x, k) => { v[k] = String(x); });
+        const email = (v.email || "").trim(), pw = v.password || "", pw2 = v.password2 || "", nick = cleanName(v.nick || "");
+        if (email) lastAuthEmail = email;
+        if (mode !== "recover" && !/^\S+@\S+\.\S+$/.test(email)) return gateSay("Nhập địa chỉ email hợp lệ, ví dụ ten@email.com.");
+        if (mode === "in" && !pw) return gateSay("Hãy nhập mật khẩu của bạn.");
+        if ((mode === "up" || mode === "recover") && pw.length < 6) return gateSay("Mật khẩu cần ít nhất 6 ký tự.");
+        if (mode === "up" && pw !== pw2) return gateSay("Mật khẩu nhập lại chưa khớp.");
+
+        const btn = f.querySelector("button[type=submit]");
+        btn.disabled = true; gateSay("Đang xử lý…", true);
+        try {
+          if (mode === "in") {
+            const cred = await fbAuth.signInWithEmailAndPassword(email, pw);
+            if (cred && cred.user) await startSession(cred.user);
+          } else if (mode === "up") {
+            if (nick) pendingNick = nick;
+            const cred = await fbAuth.createUserWithEmailAndPassword(email, pw);
+            if (cred && cred.user) {
+              if (nick) { try { await cred.user.updateProfile({ displayName: nick }); } catch (x) { } }
+              toast("Tạo tài khoản thành công! Chào mừng " + (nick || email));
+              await startSession(cred.user);
+            }
+          } else if (mode === "reset") {
+            await fbAuth.sendPasswordResetEmail(email);
+            gateSay("Đã gửi liên kết đặt lại mật khẩu tới " + email + ". Hãy kiểm tra hộp thư đến (và cả mục Thư rác / Spam).", true);
+          } else if (mode === "recover") {
+            if (!oobResetCode) throw new Error("Thiếu mã đặt lại mật khẩu.");
+            await fbAuth.confirmPasswordReset(oobResetCode, pw);
+            oobResetCode = "";
+            try { history.replaceState(null, "", location.pathname + "#dashboard"); } catch (x) { }
+            showGate("in", "Đã đặt mật khẩu mới thành công! Hãy đăng nhập.", true);
+          }
+        } catch (err) {
+          const code = String((err && err.code) || "");
+          if (mode === "up" && /email-already-in-use/i.test(code)) {
+            showGate("in", "Email này đã có tài khoản sẵn trên Firebase — mình đã chuyển sang tab Đăng nhập cho bạn. Hãy nhập mật khẩu (hoặc bấm Quên mật khẩu nếu chưa nhớ).", false);
+            return;
+          }
+          console.warn("Bloomi Firebase Auth:", code || err);
+          gateSay(authMsg(err), false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!user) return;
+        if (document.hidden) { if (saveT) push(); } else pull(true, true);
+      });
+      window.addEventListener("pagehide", () => { if (user && saveT) push(); });
+      setInterval(() => { if (user && syncState === "Chưa đồng bộ" && !saveT) push(); }, 45000);
+
+      async function boot() {
+        if (!CLOUD) {
+          if (CFG) toast("Không tải được Firebase (kiểm tra mạng Internet). Bloomi đang chạy ở chế độ lưu trên máy.");
+          KEY = "gieo:v1"; S = load();
+          renderNav(); route(); syncGarden(false); return;
+        }
+        try {
+          fbApp = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(FIREBASE_CONFIG);
+          fbAuth = window.firebase.auth();
+          fbAuth.languageCode = "vi";
+          fbDb = window.firebase.firestore();
+          try { fbDb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
+          try { if (FIREBASE_CONFIG.measurementId && window.firebase.analytics && location.protocol !== "file:") window.firebase.analytics(); } catch (e) { }
+        } catch (e) {
+          console.error("Bloomi Firebase init error:", e);
+          showGate("in", "Cấu hình Firebase chưa hợp lệ: " + (e.message || e)); return;
+        }
+        try {
+          await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
+        } catch (e) {
+          try { await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.SESSION); } catch (e2) { }
+        }
+
+        const params = new URLSearchParams(location.search);
+        if (params.get("mode") === "resetPassword" && params.get("oobCode")) {
+          oobResetCode = params.get("oobCode");
+          try {
+            await fbAuth.verifyPasswordResetCode(oobResetCode);
+            showGate("recover");
+            return;
+          } catch (e) {
+            oobResetCode = "";
+            showGate("in", authMsg(e));
+            return;
+          }
+        }
+
+        let wasGuest = false;
+        try { wasGuest = sessionStorage.getItem("gieo:guest") === "1"; } catch (e) { }
+        showGate("loading");
+        let firstState = true;
+        fbAuth.onAuthStateChanged(u => {
+          if (u) {
+            firstState = false;
+            startSession(u);
+          } else if (!firstState) {
+            if (user) onSignedOut();
+          } else {
+            firstState = false;
+            if (wasGuest) enterGuest();
+            else { logVisit(); showGate("in"); }
+          }
+        });
+      }
+      boot();
+    })();
+  </script>
+</body>
+
+</html>
